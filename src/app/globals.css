@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@import "@fontsource/golos-text/400.css";
+@import "@fontsource/golos-text/500.css";
+@import "@fontsource/golos-text/600.css";
+@import "@fontsource/golos-text/700.css";
+@import "@fontsource/golos-text/800.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+  Дизайн-токены «Бизнес-сантехник».
+  Контраст на --color-paper: ink 13.5, ink-2 8.4, pipe 10.4, pipe-2 5.9,
+  loss-ink 5.3, data-ink 5.5 (WCAG AA ≥ 4.5).
+  loss / data — только графика и крупный текст (3.4 / 2.6).
+*/
+@theme {
+  --color-paper: #f4f2e9;
+  --color-paper-2: #e7e7db;
+  --color-pipe: #263d32;
+  --color-pipe-2: #4c6253;
+  --color-mint: #dce6dc;
+  --color-ink: #202820;
+  --color-ink-2: #424840;
+  --color-loss: #c16b50;
+  --color-loss-ink: #9a4e36;
+  --color-data: #649cc6;
+  --color-data-ink: #35668c;
+  --color-line: #d1cfc6;
+
+  --font-sans: "Golos Text", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-data-ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-mint);
+  }
+}
+
+/* Миллиметровка чертежа — фон отдельных секций */
+.bg-blueprint {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+/* Метки-уголки как на рамке чертежа */
+.corner-ticks {
+  position: relative;
+}
+.corner-ticks::before,
+.corner-ticks::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--color-pipe);
+  pointer-events: none;
+}
+.corner-ticks::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+.corner-ticks::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+
+/* Течение по трубе */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow {
+  stroke-dasharray: 6 18;
+  animation: flow 1.2s linear infinite;
+}
+@keyframes drip {
+  0%, 60% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+.drip {
+  animation: drip 2.4s ease-in infinite;
+  transform-box: fill-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow, .drip { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
