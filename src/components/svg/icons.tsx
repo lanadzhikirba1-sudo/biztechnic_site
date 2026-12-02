@@ -92,3 +92,28 @@ export const ArrowIcon = (p: P) => (
     <path d="M6 24h34M30 14l10 10-10 10" strokeWidth={3} />
   </Svg>
 );
+
+/** Тройник — прокладка коммуникаций */
+export const TeeIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 18h40M4 30h12v14M32 44V30h12" />
+    <path d="M8 15v18M40 15v18M13 40h22" />
+  </Svg>
+);
+
+/** Датчик на трубе — «умная» обработка без роботов */
+export const SensorIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 32h40M4 42h40" />
+    <rect x="16" y="10" width="16" height="14" rx="1" />
+    <path d="M24 24v8M20 15h3v4h5" />
+    <path d="M10 8a20 20 0 0 1 0 18M38 8a20 20 0 0 0 0 18" />
+  </Svg>
+);
+
+/** Гаечный ключ — обслуживание */
+export const WrenchIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M30 6a10 10 0 0 0-9 14L6 35a4 4 0 0 0 6 6l15-15A10 10 0 0 0 41 17l-6 6-7-2-2-7 6-6a10 10 0 0 0-2-2Z" />
+  </Svg>
+);

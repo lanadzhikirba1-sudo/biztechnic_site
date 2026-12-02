@@ -4,7 +4,7 @@ import { cn } from "./cn";
 type Variant = "primary" | "secondary" | "ghost";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold transition-colors min-h-12 px-6 text-base rounded-sm select-none disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 text-center font-semibold transition-colors min-h-12 px-6 text-base rounded-sm select-none disabled:opacity-50 disabled:pointer-events-none";
 const variants: Record<Variant, string> = {
   primary: "bg-pipe text-paper hover:bg-pipe-2 active:bg-ink",
   secondary: "border-2 border-pipe text-pipe hover:bg-mint active:bg-paper-2",

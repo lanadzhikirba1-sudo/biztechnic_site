@@ -128,3 +128,10 @@
     linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+/* Пунктир потока поверх магистрали этапов */
+.flow-bar {
+  background-image: repeating-linear-gradient(var(--color-data) 0 6px, transparent 6px 20px);
+}
+@media (min-width: 1024px) {
+  .flow-bar { background-image: repeating-linear-gradient(90deg, var(--color-data) 0 6px, transparent 6px 20px); }
+}
