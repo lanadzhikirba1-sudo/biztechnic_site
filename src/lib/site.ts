@@ -1,4 +1,8 @@
+// Домен не выбран — задаётся переменной окружения при деплое.
+const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
 export const site = {
+  url,
   name: "Ваш бизнес-сантехник",
   nameEn: "Business Plumber",
   description:

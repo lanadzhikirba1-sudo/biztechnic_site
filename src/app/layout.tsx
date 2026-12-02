@@ -5,6 +5,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  openGraph: { siteName: site.name, locale: "ru_RU", type: "website" },
   title: { default: site.name, template: `%s — ${site.name}` },
   description: site.description,
 };

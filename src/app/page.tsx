@@ -8,10 +8,9 @@ import { FaultCards } from "@/components/Faults";
 import { HeroScheme } from "@/components/home/HeroScheme";
 import { RepairSteps } from "@/components/home/RepairSteps";
 import { ManualWorkCalc } from "@/components/calc/ManualWorkCalc";
-import { services, type ServiceIcon } from "@/content/services";
+import { ServiceGrid } from "@/components/ServiceGrid";
 import { publishedCases } from "@/content/cases";
 import { leakTeasers } from "@/content/leaks";
-import { GaugeIcon, ClogIcon, TeeIcon, ValveIcon, SensorIcon, MeterIcon, WrenchIcon, PipeIcon, ArrowIcon } from "@/components/svg/icons";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -19,9 +18,6 @@ export const metadata: Metadata = {
   description: site.description,
 };
 
-const serviceIcons: Record<ServiceIcon, React.ComponentType<{ size?: number }>> = {
-  gauge: GaugeIcon, clog: ClogIcon, tee: TeeIcon, valve: ValveIcon, sensor: SensorIcon, meter: MeterIcon, wrench: WrenchIcon, pipe: PipeIcon,
-};
 
 export default function Home() {
   const cases = publishedCases();
@@ -75,17 +71,7 @@ export default function Home() {
 
       {/* 5. Услуги */}
       <Section index="04" eyebrow="Услуги" title="Что можно починить">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((s, i) => {
-            const Icon = serviceIcons[s.icon];
-            return (
-              <Card key={s.slug} number={String(i + 1).padStart(2, "0")} title={s.title} icon={<Icon size={40} />} href={`/services/${s.slug}`}
-                meta={<span className="inline-flex items-center gap-2 text-sm font-semibold text-pipe">Подробнее <ArrowIcon /></span>}>
-                {s.summary}
-              </Card>
-            );
-          })}
-        </div>
+        <ServiceGrid />
       </Section>
 
       {/* 6. Кейсы — только подтверждённые */}
