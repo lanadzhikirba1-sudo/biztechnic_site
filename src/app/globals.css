@@ -114,3 +114,17 @@
   .flow, .drip { animation: none; }
   * { scroll-behavior: auto !important; }
 }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
+/* В карточках анимация только при наведении/фокусе — чтобы страница не «кипела» */
+.anim-on-hover .flow, .anim-on-hover .drip, .anim-on-hover .spin { animation-play-state: paused; }
+.anim-on-hover:hover .flow, .anim-on-hover:hover .drip, .anim-on-hover:hover .spin,
+.anim-on-hover:focus-visible .flow, .anim-on-hover:focus-visible .drip, .anim-on-hover:focus-visible .spin { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.bg-blueprint-sm {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+}

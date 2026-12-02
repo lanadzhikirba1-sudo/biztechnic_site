@@ -3,8 +3,8 @@ import { Section } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
-import { Card } from "@/components/ui/Card";
-import { ProcessScheme } from "@/components/ProcessScheme";
+import { FaultCards, FaultTable } from "@/components/Faults";
+import { BpmnPipe, type BNode, type BFlow } from "@/components/BpmnPipe";
 import { DropIcon, PipeIcon, ClogIcon, BreakIcon, ValveIcon, MeterIcon, GaugeIcon, ArrowIcon } from "@/components/svg/icons";
 import { FieldsDemo } from "./FieldsDemo";
 
@@ -32,6 +32,41 @@ const icons = [
   ["Капля", DropIcon], ["Колено", PipeIcon], ["Засор", ClogIcon], ["Разрыв", BreakIcon],
   ["Вентиль", ValveIcon], ["Счётчик", MeterIcon], ["Манометр", GaugeIcon],
 ] as const;
+
+const asisLanes = ["Клиент", "Администратор"];
+const asisNodes: BNode[] = [
+  { id: "s", type: "start", label: "Пишет в мессенджер", lane: 0, col: 0 },
+  { id: "t1", type: "task", label: "Найти сообщение в трёх каналах", lane: 1, col: 1 },
+  { id: "g", type: "gateway", label: "Ответил вовремя?", lane: 1, col: 2 },
+  { id: "lost", type: "end", label: "Ушёл к конкуренту", lane: 0, col: 3, lost: true },
+  { id: "t2", type: "task", label: "Записать вручную в блокнот", lane: 1, col: 3 },
+  { id: "t3", type: "task", label: "Прийти и оплатить", lane: 0, col: 4 },
+  { id: "e", type: "end", label: "Продажа", lane: 0, col: 5 },
+];
+const asisFlows: BFlow[] = [
+  { from: "s", to: "t1", leak: { title: "Заявка без ответа", text: "Сообщения теряются между Instagram, WhatsApp и Telegram." } },
+  { from: "t1", to: "g" },
+  { from: "g", to: "lost", label: "нет", leak: { title: "Поздний ответ", text: "Клиент не дождался и купил у другого." } },
+  { from: "g", to: "t2", label: "да" },
+  { from: "t2", to: "t3", leak: { title: "Нет повторного контакта", text: "К диалогам забывают возвращаться, напоминаний нет." } },
+  { from: "t3", to: "e", leak: { title: "Нет счётчика", text: "Владелец не знает фактическую конверсию заявок в оплату." } },
+];
+const tobeLanes = ["Клиент", "Система", "Администратор"];
+const tobeNodes: BNode[] = [
+  { id: "s", type: "start", label: "Заявка из любого канала", lane: 0, col: 0 },
+  { id: "t1", type: "task", label: "Единая система заявок", lane: 1, col: 1 },
+  { id: "g", type: "gateway", label: "Типовой вопрос?", lane: 1, col: 2 },
+  { id: "t2", type: "task", label: "Ответ по шаблону", lane: 1, col: 3 },
+  { id: "t3", type: "task", label: "Ответ и запись", lane: 2, col: 3 },
+  { id: "t4", type: "task", label: "Запись и оплата", lane: 0, col: 4 },
+  { id: "t5", type: "task", label: "Аналитика", lane: 1, col: 5 },
+  { id: "e", type: "end", label: "Продажа учтена", lane: 1, col: 6 },
+];
+const tobeFlows: BFlow[] = [
+  { from: "s", to: "t1" }, { from: "t1", to: "g" },
+  { from: "g", to: "t2", label: "да" }, { from: "g", to: "t3", label: "нет" },
+  { from: "t2", to: "t4" }, { from: "t3", to: "t4" }, { from: "t4", to: "t5" }, { from: "t5", to: "e" },
+];
 
 export default function DesignPage() {
   return (
@@ -124,33 +159,21 @@ export default function DesignPage() {
         </div>
       </Section>
 
-      <Section index="05" eyebrow="Карточки" title="Что у вас сломалось?">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Card number="01" title="Утекают деньги" icon={<DropIcon />} href="/leaks">Неэффективные операции, ошибки, лишние расходы и недополученная выручка.</Card>
-          <Card number="02" title="Засорились процессы" icon={<ClogIcon />} href="/leaks">Задержки, согласования, очереди задач и постоянные переделки.</Card>
-          <Card number="03" title="Не соединены системы" icon={<BreakIcon />} href="/leaks">Сотрудники вручную переносят информацию между сервисами.</Card>
-          <Card number="04" title="Замучила рутина" icon={<ValveIcon />} href="/leaks">Люди выполняют повторяющиеся операции, которые могла бы выполнять система.</Card>
-          <Card number="05" title="Нет счётчиков" icon={<MeterIcon />} href="/leaks">Вы не знаете, сколько стоят процессы и насколько эффективно они работают.</Card>
-          <Card number="06" title="Слишком высокое давление" icon={<GaugeIcon />} href="/leaks"
-            meta={<Tag tone="loss">Перегрузка</Tag>}>Бизнес растёт, сотрудники перегружены, а процессы не справляются.</Card>
-        </div>
+      <Section index="05" eyebrow="Вариант А · карточки-неисправности" title="Что у вас сломалось?"
+        lead="Каждая поломка — своя инженерная иллюстрация, код неисправности и ресурс, который теряется. На компьютере иллюстрация оживает при наведении.">
+        <FaultCards />
       </Section>
 
-      <Section index="06" eyebrow="Схемы" title="Процесс AS-IS и TO-BE" tone="blueprint"
-        lead="Пример из статьи № 001. На телефоне схема становится вертикальным стояком.">
+      <Section index="05Б" eyebrow="Вариант Б · таблица неисправностей" title="Что у вас сломалось?" tone="alt"
+        lead="Как раздел «Поиск неисправностей» в техническом руководстве: симптом → причина → какая услуга чинит.">
+        <FaultTable />
+      </Section>
+
+      <Section index="06" eyebrow="Схемы" title="BPMN, проложенный трубами" tone="blueprint"
+        lead="Нотация BPMN: дорожки участников, события, задачи и развилки, а потоки — трубы. Пример из статьи № 001. На телефоне схема разворачивается сверху вниз.">
         <div className="grid gap-6">
-          <ProcessScheme title="Обработка заявок" steps={[
-            { label: "Instagram / WhatsApp / Telegram", sub: "300 заявок в месяц" },
-            { label: "Администратор" }, { label: "Ручная обработка" }, { label: "Запись" }, { label: "Оплата" },
-          ]} leaks={[
-            { after: 0, title: "Заявки без ответа", text: "Часть сообщений теряется в трёх мессенджерах." },
-            { after: 2, title: "Нет повторного контакта", text: "К диалогам забывают возвращаться." },
-            { after: 3, title: "Нет счётчика", text: "Владелец не знает фактическую конверсию." },
-          ]} />
-          <ProcessScheme variant="tobe" title="Обработка заявок" steps={[
-            { label: "Каналы" }, { label: "Единая система заявок" }, { label: "Маршрутизация" },
-            { label: "Обработка" }, { label: "Запись и оплата" }, { label: "Аналитика" },
-          ]} />
+          <BpmnPipe title="Обработка заявок" lanes={asisLanes} nodes={asisNodes} flows={asisFlows} />
+          <BpmnPipe variant="tobe" title="Обработка заявок" lanes={tobeLanes} nodes={tobeNodes} flows={tobeFlows} />
         </div>
       </Section>
 
