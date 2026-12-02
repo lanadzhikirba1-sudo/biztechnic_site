@@ -128,11 +128,13 @@ function Diagram({ lanes, nodes, flows, vertical, tobe, open, setOpen, uid }: {
               {!end && <circle cx={x} cy={y} r={11} fill="none" stroke={color} strokeWidth={1.5} />}
               {n.lost && <path d={`M${x} ${y - 7}c2 3 4 5 4 7a4 4 0 0 1-8 0c0-2 2-4 4-7Z`} fill={C.loss} />}
               {(() => {
-                const left = vertical && n.lane === lanes.length - 1 && lanes.length > 1;
-                const tx = vertical ? (left ? x - 24 : x + 24) : x;
-                const lines = wrap(n.label, vertical ? 11 : 16);
+                // на мобильном у старта труба уходит вниз → подпись сбоку; у финиша трубы снизу нет → подпись под кружком
+                const side = vertical && !end;
+                const left = side && n.lane === lanes.length - 1 && lanes.length > 1;
+                const tx = side ? (left ? x - 24 : x + 24) : x;
+                const lines = wrap(n.label, side ? 11 : 16);
                 return (
-                  <text x={tx} y={vertical ? y + 4 - (lines.length - 1) * 7 : y + 34} textAnchor={vertical ? (left ? "end" : "start") : "middle"}
+                  <text x={tx} y={side ? y + 4 - (lines.length - 1) * 7 : y + 34} textAnchor={side ? (left ? "end" : "start") : "middle"}
                     fontSize={12} fontWeight={600} fill={n.lost ? C.lossInk : "var(--color-ink)"}>
                     {lines.map((t, k) => <tspan key={k} x={tx} dy={k ? 14 : 0}>{t}</tspan>)}
                   </text>
