@@ -4,12 +4,12 @@ export const C = {
   lossInk: "var(--color-loss-ink)", data: "var(--color-data)", ink2: "var(--color-ink-2)", mono: "var(--font-mono)",
 };
 
-export function Pipe({ d, size = 22, flow = true, tone = "pipe" }: { d: string; size?: number; flow?: boolean; tone?: "pipe" | "data" }) {
+export function Pipe({ d, size = 22, flow = true, tone = "pipe", slow = false }: { d: string; size?: number; flow?: boolean; tone?: "pipe" | "data"; slow?: boolean }) {
   return (
     <g fill="none">
       <path d={d} stroke={tone === "data" ? C.data : C.pipe} strokeWidth={size} strokeLinejoin="round" />
       <path d={d} stroke={C.paper} strokeWidth={size * 0.62} strokeLinejoin="round" />
-      {flow && <path d={d} stroke={C.data} strokeWidth={2} className="flow" opacity={0.8} />}
+      {flow && <path d={d} stroke={C.data} strokeWidth={2} className="flow" opacity={0.8} style={slow ? { animationDuration: "6s" } : undefined} />}
     </g>
   );
 }

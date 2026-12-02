@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Tag } from "./ui/Tag";
+import { cn } from "./ui/cn";
 import { ArrowIcon } from "./svg/icons";
-import { FaultMoney, FaultClog, FaultBreak, FaultRoutine, FaultNoMeter, FaultPressure } from "./svg/faults";
+import { FaultMoney, FaultClog, FaultBreak, FaultRoutine, FaultNoMeter, FaultPressure, FaultSlow } from "./svg/faults";
 
 export type Fault = {
   code: string; resource: string; title: string; text: string;
   symptom: string; cause: string; service: string; href: string; Art: () => React.ReactNode;
+  /** акцентная карточка на всю ширину */
+  wide?: boolean;
 };
 
 export const faults: Fault[] = [
@@ -21,27 +24,33 @@ export const faults: Fault[] = [
     symptom: "Непонятно, что работает, а что нет", cause: "Нет метрик и регулярной отчётности", service: "Установка счётчиков", href: "/leaks", Art: FaultNoMeter },
   { code: "L-06", resource: "Нагрузка", title: "Слишком высокое давление", text: "Бизнес растёт, сотрудники перегружены, а существующие процессы не справляются.",
     symptom: "Люди перегружены, ошибок всё больше", cause: "Процессы не рассчитаны на рост", service: "Капитальный ремонт", href: "/leaks", Art: FaultPressure },
+  { code: "L-07", resource: "Клиенты", title: "Слабый напор", wide: true,
+    text: "Клиенту отвечают через несколько часов. Новый за это время уходит к конкуренту, постоянный остаётся недоволен и не оставит хороший отзыв.",
+    symptom: "Клиенту отвечают через несколько часов", cause: "Нет правил и ответственного за первый ответ, обращения разбросаны по каналам", service: "Ремонт процессов", href: "/leaks", Art: FaultSlow },
 ];
 
 /** Вариант А — карточки-неисправности с иллюстрацией */
 export function FaultCards() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {faults.map(({ code, resource, title, text, href, Art }) => (
-        <Link key={code} href={href} className="anim-on-hover group corner-ticks flex flex-col border border-line bg-paper transition-colors hover:border-pipe">
+      {faults.map(({ code, resource, title, text, href, Art, wide }) => (
+        <Link key={code} href={href} className={cn("anim-on-hover group corner-ticks flex flex-col bg-paper transition-colors hover:border-pipe",
+          wide ? "border-2 border-loss sm:col-span-2 lg:col-span-3" : "border border-line")}>
           <div className="flex items-center justify-between border-b border-line px-4 py-2 font-mono text-xs uppercase tracking-wider">
             <span className="text-ink-2">Неисправность <span className="text-pipe font-medium">{code}</span></span>
             <Tag tone="loss">{resource}</Tag>
           </div>
-          <div className="bg-blueprint-sm border-b border-line px-2 py-3">
+          <div className={cn(wide && "lg:flex lg:flex-1")}>
+          <div className={cn("bg-blueprint-sm border-b border-line px-2 py-3", wide && "lg:w-1/2 lg:border-b-0 lg:border-r lg:flex lg:items-center")}>
             <Art />
           </div>
-          <div className="flex flex-1 flex-col p-5">
-            <h3 className="text-xl font-bold leading-tight text-pipe">{title}</h3>
+          <div className={cn("flex flex-1 flex-col p-5", wide && "lg:justify-center lg:p-10")}>
+            <h3 className={cn("font-bold leading-tight text-pipe", wide ? "text-2xl lg:text-3xl" : "text-xl")}>{title}</h3>
             <p className="mt-2 text-base text-ink-2">{text}</p>
             <span className="mt-auto inline-flex items-center gap-2 pt-5 font-semibold text-pipe underline decoration-2 underline-offset-4 group-hover:decoration-loss">
               Где течёт <ArrowIcon />
             </span>
+          </div>
           </div>
         </Link>
       ))}

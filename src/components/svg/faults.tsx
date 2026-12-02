@@ -85,3 +85,26 @@ export const FaultPressure = () => (
     <circle cx={260} cy={42} r={2.5} fill={C.pipe} />
   </Frame>
 );
+
+export const FaultSlow = () => (
+  <Frame title="Слабый напор: ответ идёт часами, поток уходит к конкуренту">
+    <Pipe d="M0 60 H260 V82" slow />
+    <Pipe d="M160 60 V124 H320" />
+    <Flange x={40} y={60} />
+    {/* часы на отводе */}
+    <Pipe d="M90 60 V44" flow={false} size={12} />
+    <circle cx={90} cy={26} r={18} fill={C.paper} stroke={C.pipe} strokeWidth={2.5} />
+    <path d="M90 26 V14 M90 26 L101 32" stroke={C.loss} strokeWidth={2.5} />
+    <circle cx={90} cy={26} r={2} fill={C.pipe} />
+    <Label x={114} y={30} tone="loss" size={14}>4 ч</Label>
+    {/* кран, одна капля */}
+    <rect x={250} y={80} width={20} height={8} fill={C.pipe} />
+    <Drop x={260} y={102} s={0.8} className="drip" />
+    <Label x={290} y={24} anchor="middle">отзыв</Label>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <path key={i} transform={`translate(${264 + i * 13} 38)`} d="M0 -6 L1.8 -1.9 6 -1.9 2.6 0.8 3.8 5 0 2.5 -3.8 5 -2.6 0.8 -6 -1.9 -1.8 -1.9Z"
+        fill={i < 2 ? C.loss : C.paper} stroke={C.loss} strokeWidth={1.2} strokeLinejoin="round" />
+    ))}
+    <Label x={232} y={146} tone="loss" anchor="middle">к конкуренту →</Label>
+  </Frame>
+);
