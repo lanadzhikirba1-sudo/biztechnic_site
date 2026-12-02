@@ -3,6 +3,7 @@ import "./globals.css";
 import { site } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { TrackVisit } from "@/components/TrackVisit";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ru">
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-3">К содержимому</a>
+        <TrackVisit />
         <Header />
         <div id="main">{children}</div>
         <Footer />

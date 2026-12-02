@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/PageHero";
+import { Booking } from "@/components/forms/Booking";
+
+export const metadata: Metadata = {
+  title: "Записаться на диагностику бизнес-процессов",
+  description: "30-минутный созвон: разберём один процесс, найдём возможные протечки и обсудим, нужна ли автоматизация. Без технического задания и подготовки.",
+  alternates: { canonical: "/diagnostics" },
+};
+
+export default function DiagnosticsPage() {
+  return (
+    <main>
+      <PageHero crumbs={[{ href: "/diagnostics", label: "Запись на диагностику" }]} eyebrow="Вызов сантехника" title="Не знаете, где течёт?"
+        lead="Не нужно составлять техническое задание или заранее выбирать технологию. Расскажите, что происходит в вашем бизнесе." />
+      <section className="bg-paper py-12 sm:py-16">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
+          <Booking />
+          <aside className="h-fit border border-line bg-paper-2 p-6">
+            <p className="font-mono text-xs uppercase tracking-widest text-ink-2">На первом созвоне · 30 минут</p>
+            <ol className="mt-4 grid gap-3">
+              {["Разберём один из ваших бизнес-процессов.", "Сформулируем гипотезы о причинах потерь.", "Определим возможные варианты решения.", "Обсудим целесообразность автоматизации."].map((t, i) => (
+                <li key={t} className="flex gap-3"><span className="font-mono text-pipe">{String(i + 1).padStart(2, "0")}</span>{t}</li>
+              ))}
+            </ol>
+          </aside>
+        </div>
+      </section>
+    </main>
+  );
+}
