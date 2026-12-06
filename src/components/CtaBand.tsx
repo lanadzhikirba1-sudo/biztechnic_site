@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /** Контекстный CTA на тёмной плашке (ТЗ §12: разные формулировки под контекст). */
-export function CtaBand({ title, text, button = "Записаться на диагностику", href = "/diagnostics" }: {
+export function CtaBand({ title, text, button = "Вызвать бизнес-техника на диагностику", href = "/diagnostics" }: {
   title: string; text?: string; button?: string; href?: string;
 }) {
   return (

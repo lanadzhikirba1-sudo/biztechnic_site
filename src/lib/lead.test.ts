@@ -3,7 +3,7 @@ import { leadSchema, tooFast } from "./lead";
 import { rateLimit } from "./rateLimit";
 import { formatLead } from "./telegram";
 
-const valid = { name: "Анна", contact: "@anna", channel: "Telegram", category: "Теряем клиентов", consent: true };
+const valid = { name: "Анна", contact: "@anna_k", channel: "Telegram", category: "Теряем клиентов", consent: true };
 
 describe("заявка", () => {
   it("принимает минимально заполненную форму", () => {

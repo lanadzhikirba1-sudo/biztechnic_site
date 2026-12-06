@@ -19,6 +19,7 @@ for dp, _, fs in os.walk(root):
                 path = path.strip('/')
                 return f'{m.group(1)}="{up}{path + "/" if path else ""}index.html{frag}"'
             s = re.sub(r'(href)="/([^"#?]*?)(#[^"]*)?"', link, s)
+            s = re.sub(r'src="/(?!/)', f'src="{up}', s)
             s = s.replace('<head>', '<head>' + INTERCEPT, 1)
             open(p, 'w', encoding='utf-8').write(s)
         elif f.endswith('.css'):

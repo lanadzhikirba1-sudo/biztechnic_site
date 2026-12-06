@@ -2,11 +2,15 @@ import type { Lead } from "./lead";
 
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 
-export function formatLead(l: Lead): string {
+const when = (iso: string, tz?: string) => new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Moscow" }).format(new Date(iso)) + " МСК" + (tz && tz !== "Europe/Moscow" ? ` (у клиента: ${tz})` : "");
+
+export function formatLead(l: Lead, booked?: boolean): string {
   const lines = [
     "<b>🔧 Новая заявка на диагностику</b>",
     `<b>Имя:</b> ${esc(l.name)}`,
     `<b>Контакт:</b> ${esc(l.contact)} (${esc(l.channel)})`,
+    l.slot && `<b>Созвон:</b> ${esc(when(l.slot, l.timeZone))} — ${booked ? "✅ в календаре Cal.com" : "⚠️ не записан в календарь, подтвердите время вручную"}`,
+    l.email && `<b>Email:</b> ${esc(l.email)}`,
     l.company && `<b>Компания:</b> ${esc(l.company)}`,
     l.website && `<b>Сайт:</b> ${esc(l.website)}`,
     `<b>Беспокоит:</b> ${esc(l.category)}`,

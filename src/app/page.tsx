@@ -38,10 +38,10 @@ export default function Home() {
               Нахожу, где бизнес теряет ресурсы, ремонтирую процессы, соединяю системы и автоматизирую рутину.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <ButtonLink href="/diagnostics">Вызвать сантехника на диагностику</ButtonLink>
+              <ButtonLink href="/diagnostics">Вызвать бизнес-техника на диагностику</ButtonLink>
               <ButtonLink href="/leaks" variant="secondary">Посмотреть типичные бизнес-протечки</ButtonLink>
             </div>
-            <p className="mt-4 font-mono text-sm text-ink-2">30 минут. Обсудим ваш бизнес и возможные точки улучшения.</p>
+            <p className="mt-4 font-mono text-sm text-ink-2">30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения.</p>
           </div>
           <HeroScheme />
         </div>
@@ -79,8 +79,8 @@ export default function Home() {
         <Section index="05" eyebrow="Кейсы" title="Уже починили" tone="alt">
           <div className="grid gap-4 md:grid-cols-2">
             {cases.map((c) => (
-              <Card key={c.slug} title={c.industry} href={`/cases/${c.slug}`}>
-                <p><b>Проблема:</b> {c.problem}</p><p className="mt-2"><b>Подход:</b> {c.approach}</p><p className="mt-2 text-pipe font-semibold">{c.result}</p>
+              <Card key={c.slug} number={c.no} title={c.title} href={`/cases/${c.slug}`} meta={<span className="font-mono text-sm text-ink-2">{c.client} · {c.industry}</span>}>
+                <p><b>Проблема:</b> {c.problem}</p><p className="mt-2 font-semibold text-pipe">{c.result}</p>
               </Card>
             ))}
           </div>
@@ -95,11 +95,13 @@ export default function Home() {
       {/* 8. Об эксперте */}
       <Section index={cases.length ? "07" : "06"} eyebrow="Об эксперте" title="Кто чинит">
         <div className="grid gap-8 md:grid-cols-[280px_1fr] md:gap-12">
-          <div className="corner-ticks grid aspect-[4/5] place-items-center border-2 border-dashed border-line bg-paper-2 font-mono text-xs uppercase tracking-widest text-ink-2">
-            Место для фото
-          </div>
+          <figure className="corner-ticks h-fit border-2 border-pipe bg-paper p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/about/lana.jpg" alt="Лана Джикирба" width={600} height={600} loading="lazy" className="aspect-square w-full object-cover" />
+            <figcaption className="px-1 pt-2"><b className="text-pipe">Лана Джикирба</b><br /><span className="text-sm text-ink-2">бизнес-аналитик и продуктовый инженер</span></figcaption>
+          </figure>
           <div className="max-w-2xl text-lg">
-            <p>Профессиональный бизнес-аналитик с опытом работы в финтехе, операционном управлении, SaaS и автоматизации бизнес-процессов.</p>
+            <p>Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG: Т-Банк · Инвестиции, PwC, SBDA Group, Salmon.</p>
             <p className="mt-4 text-ink-2">Умею разбираться в сложных системах, находить первопричины проблем, проектировать решения и переводить потребности бизнеса на язык технологий.</p>
             <p className="mt-6 border-l-4 border-loss pl-5 text-2xl font-bold leading-snug text-pipe">Не начинаю с выбора AI-инструмента. Начинаю с понимания задачи.</p>
             <div className="mt-8">
@@ -120,7 +122,8 @@ export default function Home() {
             </p>
           </div>
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-mint">На первом созвоне</p>
+            <p className="text-xl font-bold text-paper">30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения.</p>
+            <p className="mt-6 font-mono text-xs uppercase tracking-widest text-mint">На первом созвоне</p>
             <ol className="mt-4 grid gap-3">
               {["Разберём один из ваших бизнес-процессов.", "Сформулируем гипотезы о причинах потерь.", "Определим возможные варианты решения.", "Обсудим целесообразность автоматизации."].map((t, i) => (
                 <li key={t} className="flex gap-4 border-b border-pipe-2 pb-3 text-lg text-paper">
@@ -129,7 +132,7 @@ export default function Home() {
               ))}
             </ol>
             <a href="/diagnostics" className="mt-8 inline-flex min-h-12 items-center justify-center bg-paper px-6 font-semibold text-pipe hover:bg-mint">
-              Вызвать бизнес-сантехника
+              Вызвать бизнес-техника на диагностику
             </a>
           </div>
         </div>

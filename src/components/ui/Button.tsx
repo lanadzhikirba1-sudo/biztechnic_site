@@ -17,10 +17,11 @@ export function Button({
   variant = "primary",
   className,
   children,
+  type = "button",
   ...rest
 }: Common & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className={cn(base, variants[variant], className)} {...rest}>
+    <button type={type} className={cn(base, variants[variant], className)} {...rest}>
       {children}
     </button>
   );

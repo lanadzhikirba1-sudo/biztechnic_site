@@ -1,41 +1,109 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
 import { CtaBand } from "@/components/CtaBand";
+import { Readout } from "@/components/ui/Readout";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Обо мне — бизнес-аналитик",
-  description: "Бизнес-аналитик с опытом в финтехе, операционном управлении, SaaS и автоматизации бизнес-процессов.",
+  title: "Лана Джикирба — бизнес-аналитик и продуктовый инженер",
+  description: "Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG: процессы, интеграции, сайты, Telegram Mini Apps, ИИ-инструменты и аналитика.",
   alternates: { canonical: "/about" },
 };
 
-const principles = [
+const figures: [string, string, string][] = [
+  ["7+ лет", "в аналитике цифровых продуктов", "финтех, ритейл, FMCG"],
+  ["20 → 1–3 дня", "срок обработки возвратов", "Salmon"],
+  ["неделя → день", "настройка бонусов, ошибок на 90 % меньше", "Т-Банк · Инвестиции"],
+  ["7 → 1 день", "срок получения данных по прямым продажам", "Т-Банк · Инвестиции"],
+  ["12 → 3 шага", "путь клиента до оплаты", "Algarve Quest"],
+];
+
+const career: [string, string, string, string][] = [
+  ["2026 — н. в.", "Фриланс-проекты", "Product Engineer", "Цифровые решения для учёта, продаж, поддержки и аналитики."],
+  ["2025–2026", "Salmon", "Product Engineer", "CRM и ML-бот, процессы поддержки от самообслуживания до бэк-офиса."],
+  ["2024–2025", "SBDA Group", "Product Engineer", "SaaS для управления продажами, запасами и прогнозирования спроса в FMCG."],
+  ["2020–2023", "Т-Банк · Инвестиции", "Business Analyst", "Механики активации клиентов, прямые продажи, бонусные начисления."],
+  ["2020", "РТ Доктис", "Business Analyst", "Телемедицинская платформа, партнёрские интеграции."],
+  ["2019–2020", "PwC", "Business Analyst", "Трансформация крупной FMCG-компании."],
+];
+
+const tools: [string, string][] = [
+  ["Анализ и проектирование", "BPMN, UML, бизнес- и системные требования, REST API, Swagger, Postman"],
+  ["Аналитика", "SQL, продуктовые метрики, A/B-тесты, воронки, юнит-экономика"],
+  ["Разработка и автоматизация", "Python, Node.js, React, TypeScript, Supabase, Make, Google Apps Script, GA4, Claude API, Whisper"],
+];
+
+const principles: [string, string][] = [
   ["Сначала задача", "Не начинаю с выбора AI-инструмента. Начинаю с понимания задачи."],
   ["Самое простое решение", "Если проблему можно решить изменением процесса, не продаю автоматизацию. Если достаточно автоматизации — не продаю AI."],
   ["Только проверенные цифры", "Не обещаю результатов, которые нельзя измерить, и не публикую неподтверждённые кейсы."],
 ];
-const domains = ["Финтех", "Инвестиции", "Прямые продажи", "Операционное управление", "SaaS", "FMCG", "Автоматизация процессов"];
 
 export default function AboutPage() {
+  const o = site.owner;
   return (
     <main>
-      <PageHero crumbs={[{ href: "/about", label: "Обо мне" }]} eyebrow="Кто чинит" title="Бизнес-аналитик, который ищет протечки"
-        lead="Профессиональный бизнес-аналитик с опытом работы в финтехе, операционном управлении, SaaS и автоматизации бизнес-процессов."
-        aside={<div className="corner-ticks mx-auto grid aspect-[4/5] w-full max-w-xs place-items-center border-2 border-dashed border-line bg-paper-2 font-mono text-xs uppercase tracking-widest text-ink-2">Место для фото</div>} />
+      <PageHero crumbs={[{ href: "/about", label: "Обо мне" }]} eyebrow="Кто чинит" title="Лана Джикирба"
+        lead="Бизнес-аналитик и продуктовый инженер. Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG. Проектирую процессы и интеграции, разрабатываю сайты, Telegram Mini Apps и ИИ-инструменты, настраиваю аналитику для оценки результатов."
+        aside={
+          <figure className="corner-ticks mx-auto w-full max-w-xs border-2 border-pipe bg-paper p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/about/lana.jpg" alt="Лана Джикирба" width={600} height={600} className="aspect-square w-full object-cover" />
+            <figcaption className="px-1 pt-2 font-mono text-xs text-ink-2">Лана Джикирба · Business Process Technician</figcaption>
+          </figure>
+        }>
+        <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
+          <li><a className="text-data-ink underline" href={`mailto:${o.email}`}>{o.email}</a></li>
+          <li><a className="text-data-ink underline" href={`https://t.me/${o.telegram}`} target="_blank" rel="noopener">Telegram @{o.telegram}</a></li>
+          <li><a className="text-data-ink underline" href={`tel:${o.phone.replace(/[^\d+]/g, "")}`}>{o.phone}</a></li>
+        </ul>
+      </PageHero>
+
       <section className="bg-paper py-14 sm:py-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
-          <div className="max-w-2xl text-lg">
-            <p>Умею разбираться в сложных системах, находить первопричины проблем, проектировать решения и переводить потребности бизнеса на язык технологий.</p>
-            <div className="mt-8 border-2 border-dashed border-line bg-paper-2 p-6 text-base text-ink-2">
-              <p className="font-mono text-xs uppercase tracking-widest">Готовится</p>
-              <p className="mt-2">Биография, ключевые проекты и ссылка на LinkedIn появятся после согласования.</p>
-            </div>
-          </div>
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-ink-2">Области опыта</p>
-            <ul className="mt-4 flex flex-wrap gap-2">{domains.map((d) => <li key={d} className="border border-pipe px-3 py-1 text-sm text-pipe">{d}</li>)}</ul>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="font-mono text-xs uppercase tracking-widest text-ink-2">Показания приборов</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {figures.map(([v, l, n]) => <Readout key={l} label={n} value={v} note={l} tone="data" />)}
           </div>
         </div>
       </section>
+
+      <section className="bg-blueprint border-y-2 border-pipe py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-3xl font-extrabold tracking-tight text-pipe sm:text-4xl">Опыт</h2>
+          <ol className="relative mt-10 grid gap-8 border-l-[10px] border-pipe pl-6 sm:pl-8">
+            {career.map(([y, co, role, t]) => (
+              <li key={co} className="relative">
+                <span aria-hidden className="absolute -left-[calc(1.5rem+17px)] top-1 h-5 w-5 rounded-full border-4 border-pipe bg-paper sm:-left-[calc(2rem+17px)]" />
+                <p className="font-mono text-sm text-ink-2">{y}</p>
+                <h3 className="mt-1 text-xl font-bold text-pipe">{co} <span className="font-mono text-sm font-normal text-data-ink">· {role}</span></h3>
+                <p className="mt-1 text-ink-2">{t}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="bg-paper py-14 sm:py-20">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-pipe">Инструменты</h2>
+            <dl className="mt-6 grid gap-5">
+              {tools.map(([k, v]) => <div key={k}><dt className="font-semibold">{k}</dt><dd className="mt-1 text-ink-2">{v}</dd></div>)}
+            </dl>
+          </div>
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-pipe">Образование</h2>
+            <ul className="mt-6 grid gap-4">
+              <li><b>МГУ им. М. В. Ломоносова</b><br /><span className="text-ink-2">Высшая школа бизнеса · Международный бизнес · 2020</span></li>
+              <li><b>РАНХиГС</b><br /><span className="text-ink-2">Институт отраслевого менеджмента · Управление проектами · 2018</span></li>
+            </ul>
+            <h2 className="mt-10 text-xl font-bold text-pipe">Языки консультаций</h2>
+            <p className="mt-2 text-ink-2">Русский, английский (B2)</p>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-paper-2 py-14 sm:py-20">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 md:grid-cols-3">
           {principles.map(([t, d], i) => (
@@ -47,7 +115,7 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
-      <CtaBand title="Не уверены, нужен ли AI?" text="Начнём с задачи, а не с технологии." />
+      <CtaBand title="Не уверены, нужен ли AI?" text="Начнём с задачи, а не с технологии. 30 минут бесплатной диагностики." />
     </main>
   );
 }

@@ -4,15 +4,15 @@ import { Booking } from "@/components/forms/Booking";
 
 export const metadata: Metadata = {
   title: "Записаться на диагностику бизнес-процессов",
-  description: "30-минутный созвон: разберём один процесс, найдём возможные протечки и обсудим, нужна ли автоматизация. Без технического задания и подготовки.",
+  description: "30 минут бесплатной диагностики бизнес-процессов: обсудим ваши процессы и возможные точки улучшения. Без технического задания и подготовки.",
   alternates: { canonical: "/diagnostics" },
 };
 
 export default function DiagnosticsPage() {
   return (
     <main>
-      <PageHero crumbs={[{ href: "/diagnostics", label: "Запись на диагностику" }]} eyebrow="Вызов сантехника" title="Не знаете, где течёт?"
-        lead="Не нужно составлять техническое задание или заранее выбирать технологию. Расскажите, что происходит в вашем бизнесе." />
+      <PageHero crumbs={[{ href: "/diagnostics", label: "Запись на диагностику" }]} eyebrow="Вызов бизнес-техника" title="Не знаете, где течёт?"
+        lead="30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения. Не нужно составлять техническое задание или заранее выбирать технологию." />
       <section className="bg-paper py-12 sm:py-16">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
           <Booking />

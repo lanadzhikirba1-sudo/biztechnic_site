@@ -9,7 +9,7 @@ export const serviceIcons: Record<ServiceIcon, React.ComponentType<{ size?: numb
 export function ServiceGrid({ exclude }: { exclude?: string }) {
   const list = services.filter((s) => s.slug !== exclude);
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((s) => {
         const Icon = serviceIcons[s.icon];
         const n = services.indexOf(s) + 1;
