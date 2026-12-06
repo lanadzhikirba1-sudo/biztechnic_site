@@ -53,7 +53,8 @@ export function LeadForm({ onSuccess }: { onSuccess: (l: LeadResult) => void }) 
 
     setStatus("sending");
     try {
-      const res = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+      // Демо-версия (статический HTML без сервера): заявка никуда не отправляется
+      const res = process.env.NEXT_PUBLIC_DEMO ? new Response(JSON.stringify({ ok: true })) : await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         setErrors(data.fields ?? {}); setStatus("error"); setMessage(data.error ?? "Не получилось отправить. Попробуйте ещё раз.");
