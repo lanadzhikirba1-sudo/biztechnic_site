@@ -1,11 +1,11 @@
 # Деплой на Fly.io. Запуск: вручную (Actions → Deploy to Fly.io → Run workflow)
-# или пушем в ветку claude/ai-plumber-website-vb67zb.
+# или пушем в main репозитория biztechnic_site.
 # Нужен секрет репозитория FLY_API_TOKEN (Settings → Secrets and variables → Actions).
 name: Deploy to Fly.io
 on:
   workflow_dispatch:
   push:
-    branches: [claude/ai-plumber-website-vb67zb]
+    branches: [main]
 concurrency: fly-deploy
 jobs:
   deploy:
