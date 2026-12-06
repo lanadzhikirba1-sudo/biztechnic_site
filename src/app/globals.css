@@ -135,3 +135,8 @@
 @media (min-width: 1024px) {
   .flow-bar { background-image: repeating-linear-gradient(90deg, var(--color-data) 0 6px, transparent 6px 20px); }
 }
+/* Текст статей */
+.prose-bp > * + * { margin-top: 1rem; }
+.prose-bp ul { list-style: none; padding: 0; }
+.prose-bp ul > li { position: relative; padding-left: 1.5rem; }
+.prose-bp ul > li::before { content: ""; position: absolute; left: 0; top: .7em; width: .75rem; height: 2px; background: var(--color-pipe); }

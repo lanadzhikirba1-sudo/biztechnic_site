@@ -17,4 +17,6 @@ export const site = {
     { href: "/about", label: "Обо мне" },
   ],
   cta: { href: "/diagnostics", label: "Вызвать сантехника" },
+  /** Реквизиты ИП. Пустое поле = не подтверждено владельцем (страницы показывают «уточняется»). */
+  owner: { name: "Джикирба Лана Рауфовна", inn: "" as string, ogrnip: "" as string, email: "" as string },
 } as const;

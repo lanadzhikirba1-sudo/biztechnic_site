@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 import { problemCategories, channels, type Lead } from "@/lib/lead";
 import { readVisit } from "../TrackVisit";
 import { Button } from "../ui/Button";
@@ -58,6 +59,7 @@ export function LeadForm({ onSuccess }: { onSuccess: (l: LeadResult) => void }) 
         setErrors(data.fields ?? {}); setStatus("error"); setMessage(data.error ?? "Не получилось отправить. Попробуйте ещё раз.");
         return;
       }
+      track("diagnostics_form_submitted", { category: payload.category });
       onSuccess({ name: payload.name, contact: payload.contact, category: payload.category as Lead["category"], description: payload.description || undefined });
     } catch {
       setStatus("error"); setMessage("Нет соединения. Проверьте интернет и попробуйте ещё раз.");
@@ -65,7 +67,7 @@ export function LeadForm({ onSuccess }: { onSuccess: (l: LeadResult) => void }) 
   }
 
   return (
-    <form noValidate onSubmit={submit} onFocus={() => { started.current ??= Date.now(); }} className="grid gap-5" aria-label="Заявка на диагностику">
+    <form noValidate onSubmit={submit} onFocus={() => { if (started.current === undefined) track("diagnostics_form_started"); started.current ??= Date.now(); }} className="grid gap-5" aria-label="Заявка на диагностику">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Имя" id={id("name")} error={errors.name}><input {...a("name")} autoComplete="name" className={inputCls(errors.name)} /></Field>
         <Field label="Email, телефон или Telegram" id={id("contact")} error={errors.contact}><input {...a("contact")} autoComplete="email" className={inputCls(errors.contact)} /></Field>

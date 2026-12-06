@@ -1,0 +1,21 @@
+# Fly.io. Деплой — только после согласования с владельцем.
+# Секреты (НЕ здесь, а командой или в панели Fly → Secrets):
+#   fly secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
+app = "business-plumber"          # имя уточнить при создании приложения
+primary_region = "ams"            # Амстердам: близко и к РФ, и к Европе
+
+[build.args]
+  NEXT_PUBLIC_SITE_URL = "https://business-plumber.fly.dev"   # заменить на домен
+  NEXT_PUBLIC_CALCOM_LINK = "lana-dzhikirba-nzorvl/30-min-diagnostic-meeting"
+  NEXT_PUBLIC_YM_ID = ""          # номер счётчика Яндекс Метрики
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

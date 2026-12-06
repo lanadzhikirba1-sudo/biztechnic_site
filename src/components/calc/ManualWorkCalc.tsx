@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { NumberField, Segmented } from "../ui/Field";
 import { Readout } from "../ui/Readout";
 import { ButtonLink } from "../ui/Button";
+import { useCalcTracking } from "./useCalcTracking";
 import { calcManualWork, validate, type ManualWorkInput } from "@/lib/calc/manualWork";
 
 type Cur = "RUB" | "EUR" | "USD";
@@ -29,6 +30,8 @@ export function ManualWorkCalc() {
   const errors = validate(input);
   const ok = Object.keys(errors).length === 0;
   const r = useMemo(() => (ok ? calcManualWork(input as ManualWorkInput) : null), [ok, JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useCalcTracking("manual_work", JSON.stringify(input), ok);
 
   const payback = !r || r.paybackMonths === undefined ? null
     : r.paybackMonths === null ? "Не окупается при этих параметрах"

@@ -2,20 +2,22 @@
 import { useEffect, useState } from "react";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { LeadForm, type LeadResult } from "./LeadForm";
+import { track } from "@/lib/analytics";
 
 /*
   Шаг 1 — анкета (уходит владельцу в Telegram).
   Шаг 2 — календарь Cal.com с подставленными данными.
   Если ссылка Cal.com не задана — после анкеты показываем подтверждение без календаря.
 */
-const calLink = process.env.NEXT_PUBLIC_CALCOM_LINK;
+const calLink = process.env.NEXT_PUBLIC_CALCOM_LINK || "lana-dzhikirba-nzorvl/30-min-diagnostic-meeting";
 
 export function Booking() {
   const [lead, setLead] = useState<LeadResult | null>(null);
 
   useEffect(() => {
     if (!lead || !calLink) return;
-    getCalApi().then((cal) => cal("ui", { theme: "light", cssVarsPerTheme: { light: { "cal-brand": "#263D32" }, dark: { "cal-brand": "#263D32" } }, hideEventTypeDetails: false, layout: "month_view" })).catch(() => {});
+    track("booking_started");
+    getCalApi().then((cal) => { cal("on", { action: "bookingSuccessful", callback: () => track("booking_completed") }); cal("ui", { theme: "light", cssVarsPerTheme: { light: { "cal-brand": "#263D32" }, dark: { "cal-brand": "#263D32" } }, hideEventTypeDetails: false, layout: "month_view" }); }).catch(() => {});
   }, [lead]);
 
   if (!lead) {
