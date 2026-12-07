@@ -7,14 +7,14 @@ import { CtaBand } from "@/components/CtaBand";
 
 export const metadata: Metadata = {
   title: "Услуги: аудит, оптимизация и автоматизация бизнес-процессов",
-  description: "Диагностика протечек, ремонт процессов, интеграции, автоматизация, AI и аналитика. Сначала ищем проблему, потом решаем, нужна ли технология.",
+  description: "Аудит и оптимизация процессов, интеграция систем, автоматизация, ИИ и отчётность. Сначала ищем проблему, потом решаем, нужна ли технология.",
   alternates: { canonical: "/services" },
 };
 
 export default function ServicesPage() {
   return (
     <main>
-      <PageHero crumbs={[{ href: "/services", label: "Услуги" }]} eyebrow="Каталог работ" title="Что можно починить"
+      <PageHero crumbs={[{ href: "/services", label: "Услуги" }]} eyebrow="Услуги" title="С чем помогу"
         lead="Если проблему можно решить изменением процесса, не будем продавать автоматизацию. Если достаточно автоматизации, не будем продавать AI." />
       <Section>
         <ServiceGrid />

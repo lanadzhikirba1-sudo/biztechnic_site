@@ -19,13 +19,11 @@ export function ManualWorkCalc() {
   const [rate, setRate] = useState<V>(600);
   const [days, setDays] = useState<V>(21);
   const [share, setShare] = useState<V>(30);
-  const [impl, setImpl] = useState<V>("");
-  const [maint, setMaint] = useState<V>("");
   const s = sign[cur];
 
   const input: Partial<ManualWorkInput> = {
     employees: val(employees), hoursPerDay: val(hours), hourlyRate: val(rate), workDays: val(days),
-    automationShare: val(share), implementationCost: val(impl), monthlyMaintenance: val(maint),
+    automationShare: val(share),
   };
   const errors = validate(input);
   const ok = Object.keys(errors).length === 0;
@@ -49,8 +47,6 @@ export function ManualWorkCalc() {
         <NumberField label="Цена часа сотрудника" value={rate} onChange={setRate} suffix={`${s}/ч`} min={0} hint="с налогами" error={errors.hourlyRate} />
         <NumberField label="Рабочих дней в месяц" value={days} onChange={setDays} suffix="дн." min={1} max={31} error={errors.workDays} />
         <NumberField label="Можно автоматизировать" value={share} onChange={setShare} suffix="%" min={0} max={100} hint="ваша оценка" error={errors.automationShare} />
-        <NumberField label="Внедрение" value={impl} onChange={setImpl} suffix={s} min={0} optional error={errors.implementationCost} />
-        <NumberField label="Поддержка в мес." value={maint} onChange={setMaint} suffix={s} min={0} optional error={errors.monthlyMaintenance} />
       </form>
 
       <div className="border-2 border-pipe bg-paper p-5 sm:p-6" aria-live="polite">
