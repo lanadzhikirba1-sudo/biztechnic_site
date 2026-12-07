@@ -5,7 +5,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Tag } from "@/components/ui/Tag";
 import { FaultCards } from "@/components/Faults";
-import { HeroScheme } from "@/components/home/HeroScheme";
+import { ConnectScheme } from "@/components/home/ConnectScheme";
+import { PipeCards } from "@/components/home/PipeCards";
 import { RepairSteps } from "@/components/home/RepairSteps";
 import { ManualWorkCalc } from "@/components/calc/ManualWorkCalc";
 import { ServiceGrid } from "@/components/ServiceGrid";
@@ -43,17 +44,23 @@ export default function Home() {
             </div>
             <p className="mt-4 font-mono text-sm text-ink-2">30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения.</p>
           </div>
-          <HeroScheme />
+          <ConnectScheme />
         </div>
       </section>
 
-      {/* 2. Что у вас сломалось? */}
-      <Section index="01" eyebrow="Неисправности" title="Что у вас сломалось?">
+      {/* 2. Трубы бизнеса */}
+      <Section index="01" eyebrow="Трубы бизнеса" title="Соединены ли ваши трубы?" tone="alt"
+        lead="Чтобы клиенты, заявки, информация и в итоге деньги не утекали.">
+        <PipeCards />
+      </Section>
+
+      {/* 3. Что у вас сломалось? */}
+      <Section index="02" eyebrow="Неисправности" title="Что у вас сломалось?">
         <FaultCards />
       </Section>
 
       {/* 3. Библиотека протечек */}
-      <Section index="02" eyebrow="Библиотека бизнес-протечек" title="Возможно, ваш бизнес уже сталкивался с этим." tone="alt"
+      <Section index="03" eyebrow="Библиотека бизнес-протечек" title="Возможно, ваш бизнес уже сталкивался с этим." tone="alt"
         lead="Разбираем реальные механизмы бизнес-проблем: от потерянных заявок до неэффективного управления запасами.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {leakTeasers.map((a) => (
@@ -64,19 +71,19 @@ export default function Home() {
       </Section>
 
       {/* 4. Калькулятор */}
-      <Section index="03" eyebrow="Калькулятор ручной работы" title="Сколько денег утекает из вашего бизнеса?" tone="blueprint"
+      <Section index="04" eyebrow="Калькулятор ручной работы" title="Сколько денег утекает из вашего бизнеса?" tone="blueprint"
         lead="Посчитайте, во что обходится ручная работа и сколько ресурсов может высвободить автоматизация. Без регистрации.">
         <ManualWorkCalc />
       </Section>
 
       {/* 5. Услуги */}
-      <Section index="04" eyebrow="Услуги" title="Что можно починить">
+      <Section index="05" eyebrow="Услуги" title="Что можно починить">
         <ServiceGrid />
       </Section>
 
       {/* 6. Кейсы — только подтверждённые */}
       {cases.length > 0 && (
-        <Section index="05" eyebrow="Кейсы" title="Уже починили" tone="alt">
+        <Section index="06" eyebrow="Кейсы" title="Уже починили" tone="alt">
           <div className="grid gap-4 md:grid-cols-2">
             {cases.map((c) => (
               <Card key={c.slug} number={c.no} title={c.title} href={`/cases/${c.slug}`} meta={<span className="font-mono text-sm text-ink-2">{c.client} · {c.industry}</span>}>
@@ -88,12 +95,12 @@ export default function Home() {
       )}
 
       {/* 7. Как происходит ремонт */}
-      <Section index={cases.length ? "06" : "05"} eyebrow="Порядок работ" title="Как происходит ремонт" tone={cases.length ? "paper" : "alt"}>
+      <Section index={cases.length ? "07" : "06"} eyebrow="Порядок работ" title="Как происходит ремонт" tone={cases.length ? "paper" : "alt"}>
         <RepairSteps />
       </Section>
 
       {/* 8. Об эксперте */}
-      <Section index={cases.length ? "07" : "06"} eyebrow="Об эксперте" title="Кто чинит">
+      <Section index={cases.length ? "08" : "07"} eyebrow="Об эксперте" title="Кто чинит">
         <div className="grid gap-8 md:grid-cols-[280px_1fr] md:gap-12">
           <figure className="corner-ticks h-fit border-2 border-pipe bg-paper p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
