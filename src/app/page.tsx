@@ -101,7 +101,7 @@ export default function Home() {
             <figcaption className="px-1 pt-2"><b className="text-pipe">Лана Джикирба</b><br /><span className="text-sm text-ink-2">бизнес-аналитик и продуктовый инженер</span></figcaption>
           </figure>
           <div className="max-w-2xl text-lg">
-            <p>Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG: Т-Банк · Инвестиции, PwC, SBDA Group, Salmon.</p>
+            <p>Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG: Т-Банк · Инвестиции, PwC, SBDA Group.</p>
             <p className="mt-4 text-ink-2">Умею разбираться в сложных системах, находить первопричины проблем, проектировать решения и переводить потребности бизнеса на язык технологий.</p>
             <p className="mt-6 border-l-4 border-loss pl-5 text-2xl font-bold leading-snug text-pipe">Не начинаю с выбора AI-инструмента. Начинаю с понимания задачи.</p>
             <div className="mt-8">
