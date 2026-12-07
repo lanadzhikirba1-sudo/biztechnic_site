@@ -5,7 +5,7 @@
 export type AnalyticsEvent =
   | "article_view" | "article_read_50" | "article_read_90" | "related_article_click"
   | "calculator_started" | "calculator_completed" | "calculator_result_viewed"
-  | "service_viewed" | "case_viewed" | "cta_clicked"
+  | "service_viewed" | "case_viewed" | "cta_clicked" | "scheme_switched"
   | "diagnostics_form_started" | "diagnostics_form_submitted" | "booking_started" | "booking_completed";
 
 export const YM_ID = process.env.NEXT_PUBLIC_YM_ID;
