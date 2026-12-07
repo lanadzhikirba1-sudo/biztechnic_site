@@ -19,6 +19,6 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   if (c.links?.length) sections.push({ id: "links", title: "Ссылки", body: <ul>{c.links.map((l) => <li key={l.href}><a href={l.href} className="text-data-ink underline" target="_blank" rel="noopener">{l.label}</a></li>)}</ul> });
   return (
     <ArticleLayout kind="case" no={c.no} slug={c.slug} category={`${c.client} · ${c.industry} · ${c.year}`} title={c.title} lead={c.lead} sections={sections}
-      cta={{ title: "Платите за сервис больше, чем он приносит?", text: "Разберём ваш процесс и посчитаем, что выгоднее: готовое решение или своё." }} />
+      cta={c.cta ?? { title: "Платите за сервис больше, чем он приносит?", text: "Разберём ваш процесс и посчитаем, что выгоднее: готовое решение или своё." }} />
   );
 }
