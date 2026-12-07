@@ -31,14 +31,14 @@ export function LostLeadsCalc() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
-      <form className="grid gap-5 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()} aria-label="Параметры расчёта">
-        <div className="sm:col-span-2"><Segmented label="Валюта" value={cur} onChange={setCur} options={curOptions} /></div>
-        <NumberField label="Заявок в месяц" value={leads} onChange={setLeads} suffix="шт." min={0} hint="Все обращения: сайт, мессенджеры, звонки" error={errors.leads} />
-        <NumberField label="Доля потерянных заявок" value={loss} onChange={setLoss} suffix="%" min={0} max={100} hint="Без ответа, с долгим ответом, забытые" error={errors.lossShare} />
-        <NumberField label="Конверсия заявки в покупку" value={conv} onChange={setConv} suffix="%" min={0} max={100} error={errors.conversion} />
+      <form className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5" onSubmit={(e) => e.preventDefault()} aria-label="Параметры расчёта">
+        <div className="col-span-2"><Segmented label="Валюта" value={cur} onChange={setCur} options={curOptions} /></div>
+        <NumberField label="Заявок в месяц" value={leads} onChange={setLeads} suffix="шт." min={0} hint="сайт, мессенджеры, звонки" error={errors.leads} />
+        <NumberField label="Потерянных заявок" value={loss} onChange={setLoss} suffix="%" min={0} max={100} hint="без ответа или забытые" error={errors.lossShare} />
+        <NumberField label="Конверсия в покупку" value={conv} onChange={setConv} suffix="%" min={0} max={100} error={errors.conversion} />
         <NumberField label="Средний чек" value={check} onChange={setCheck} suffix={s} min={0} error={errors.avgCheck} />
         <NumberField label="Маржинальность" value={margin} onChange={setMargin} suffix="%" min={0} max={100} optional error={errors.margin} />
-        <NumberField label="Расходы на решение в месяц" value={costs} onChange={setCosts} suffix={s} min={0} optional error={errors.extraCosts} />
+        <NumberField label="Расходы на решение в мес." value={costs} onChange={setCosts} suffix={s} min={0} optional error={errors.extraCosts} />
       </form>
 
       <div className="border-2 border-pipe bg-paper p-5 sm:p-6" aria-live="polite">

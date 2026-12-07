@@ -39,19 +39,18 @@ export function ManualWorkCalc() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
-      <form className="grid gap-5 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()} aria-label="Параметры расчёта">
-        <div className="sm:col-span-2">
+      <form className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5" onSubmit={(e) => e.preventDefault()} aria-label="Параметры расчёта">
+        <div>
           <Segmented label="Валюта" value={cur} onChange={setCur}
             options={[{ value: "RUB", label: "₽" }, { value: "EUR", label: "€" }, { value: "USD", label: "$" }]} />
         </div>
-        <NumberField label="Сотрудников с ручной работой" value={employees} onChange={setEmployees} suffix="чел." min={0} error={errors.employees} />
-        <NumberField label="Часов ручной работы в день" value={hours} onChange={setHours} suffix="ч" min={0} max={24} step={0.5} hint="На одного сотрудника" error={errors.hoursPerDay} />
-        <NumberField label="Стоимость часа сотрудника" value={rate} onChange={setRate} suffix={`${s}/ч`} min={0} hint="С налогами и взносами" error={errors.hourlyRate} />
-        <NumberField label="Рабочих дней в месяце" value={days} onChange={setDays} suffix="дн." min={1} max={31} error={errors.workDays} />
-        <NumberField label="Какую долю можно автоматизировать" value={share} onChange={setShare} suffix="%" min={0} max={100} hint="Ваша оценка" error={errors.automationShare} />
-        <div aria-hidden className="hidden sm:block" />
-        <NumberField label="Стоимость внедрения" value={impl} onChange={setImpl} suffix={s} min={0} optional error={errors.implementationCost} />
-        <NumberField label="Обслуживание в месяц" value={maint} onChange={setMaint} suffix={s} min={0} optional error={errors.monthlyMaintenance} />
+        <NumberField label="Сотрудников с рутиной" value={employees} onChange={setEmployees} suffix="чел." min={0} error={errors.employees} />
+        <NumberField label="Часов рутины в день" value={hours} onChange={setHours} suffix="ч" min={0} max={24} step={0.5} hint="на одного" error={errors.hoursPerDay} />
+        <NumberField label="Цена часа сотрудника" value={rate} onChange={setRate} suffix={`${s}/ч`} min={0} hint="с налогами" error={errors.hourlyRate} />
+        <NumberField label="Рабочих дней в месяц" value={days} onChange={setDays} suffix="дн." min={1} max={31} error={errors.workDays} />
+        <NumberField label="Можно автоматизировать" value={share} onChange={setShare} suffix="%" min={0} max={100} hint="ваша оценка" error={errors.automationShare} />
+        <NumberField label="Внедрение" value={impl} onChange={setImpl} suffix={s} min={0} optional error={errors.implementationCost} />
+        <NumberField label="Поддержка в мес." value={maint} onChange={setMaint} suffix={s} min={0} optional error={errors.monthlyMaintenance} />
       </form>
 
       <div className="border-2 border-pipe bg-paper p-5 sm:p-6" aria-live="polite">
