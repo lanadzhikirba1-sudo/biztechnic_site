@@ -5,7 +5,7 @@ import { channels, nodes, wirings, type Channel, type Entity } from "@/content/p
 
 /*
   Первый экран: трубы-каналы по краям и узлы-системы в середине.
-  Сначала ничего не соединено (трубы капают), затем показываются разные варианты проводки — у каждого бизнеса своя.
+  Сначала ничего не соединено (трубы капают), затем непрерывно собираются разные варианты проводки — у каждого бизнеса своя.
   У каждой трубы и узла есть точка: по нажатию — что это, как должно быть и что может быть не так.
 */
 const W = 440, H = 440, BW = 84, BH = 26, STUB = 62;
@@ -44,28 +44,33 @@ function dot(e: Entity): [number, number] {
 const all: Entity[] = [...channels, ...nodes];
 
 export function WiringScheme() {
-  const [step, setStep] = useState(0); // 0 — ничего не соединено, дальше варианты проводки
+  // step 0 — ничего не соединено; дальше варианты проводки собираются по одной трубе (shown)
+  const [{ step, shown, hold }, setS] = useState({ step: 0, shown: 0, hold: 0 });
   const [open, setOpen] = useState<string | null>(null);
-  const [hover, setHover] = useState(false);
   useEffect(() => {
-    if (open || hover) return;
-    const t = setInterval(() => setStep((s) => (s + 1) % (wirings.length + 1)), 5000);
+    if (open) return; // пауза только пока открыта подсказка
+    const t = setInterval(() => setS(({ step, shown, hold }) => {
+      const total = step ? wirings[step - 1].length : 0;
+      if (shown < total) return { step, shown: shown + 1, hold: 0 };
+      if (hold < (step ? 6 : 4)) return { step, shown, hold: hold + 1 };
+      return { step: (step + 1) % (wirings.length + 1), shown: 0, hold: 0 };
+    }), 450);
     return () => clearInterval(t);
-  }, [open, hover]);
+  }, [open]);
 
-  const edges = step ? wirings[step - 1] : [];
+  const edges = step ? wirings[step - 1].slice(0, shown) : [];
   const used = new Set(edges.flat());
   const info = open ? all.find((e) => e.id === open)! : null;
   const [ix, iy] = info ? dot(info) : [0, 0];
 
   return (
-    <figure className="relative border-2 border-pipe bg-paper p-3 sm:p-5" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+    <figure className="relative border-2 border-pipe bg-paper p-3 sm:p-5">
       <figcaption className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px] uppercase tracking-widest text-ink-2">
         <span>Проводка бизнеса</span>
         <span className={step ? "text-data-ink" : "text-loss-ink"}>{step ? `Вариант ${step} из ${wirings.length}` : "Не соединено"}</span>
       </figcaption>
       <p className="mt-3 text-xl font-extrabold leading-tight tracking-tight text-pipe">
-        {step ? "Так трубы могут быть соединены" : "Соединены ли ваши трубы?"}
+        {step ? (shown < wirings[step - 1].length ? "Соединяем трубы…" : "Так трубы могут быть соединены") : "Соединены ли ваши трубы?"}
       </p>
       <div className="relative mt-1">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
@@ -73,9 +78,7 @@ export function WiringScheme() {
             ? `Вариант проводки: ${edges.map(([a, b]) => `${all.find((e) => e.id === a)!.title} → ${all.find((e) => e.id === b)!.title}`).join(", ")}.`
             : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены между собой.`}>
           {/* Соединения варианта */}
-          <g key={step} className="scheme-in">
-            {edges.map(([a, b]) => <Pipe key={a + b} d={link(a, b)} size={8} slow />)}
-          </g>
+          {edges.map(([a, b]) => <g key={step + a + b} className="scheme-in"><Pipe d={link(a, b)} size={8} slow /></g>)}
 
           {/* Трубы-каналы */}
           {channels.map((c) => {
