@@ -8,7 +8,7 @@ export type Entity = { id: string; title: string; what: string; good: string; ba
 export type Channel = Entity & { side: Side; at: number };
 export type Node = Entity & { x: number; y: number };
 
-const lead = { good: "Все заявки сразу попадают в одно место.", bad: "Заявки остаются в личке, директе и на почте — и теряются." };
+const lead = { good: "Все заявки попадают в CRM и дожимаются до покупки. Необработанных заявок не остаётся.", bad: "Заявки остаются в личке, директе и на почте — и теряются." };
 
 export const channels: Channel[] = [
   { id: "site", title: "Сайт", what: "Формы, корзина, онлайн-запись", side: "left", at: 120, ...lead },
