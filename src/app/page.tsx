@@ -25,7 +25,7 @@ export default function Home() {
       <section className="bg-blueprint border-b-2 border-pipe">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div>
-            <Eyebrow>Бизнес-анализ и разработка</Eyebrow>
+            <Eyebrow>Анализ и разработка бизнес-процессов</Eyebrow>
             <h1 className="mt-5 text-[2.6rem] font-extrabold leading-[0.98] tracking-tight text-pipe sm:text-7xl">
               У каждого бизнеса где-то течёт.
             </h1>
