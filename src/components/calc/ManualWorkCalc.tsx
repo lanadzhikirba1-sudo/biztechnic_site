@@ -1,25 +1,22 @@
 "use client";
 import { useMemo, useState } from "react";
-import { NumberField, Segmented } from "../ui/Field";
+import { NumberField } from "../ui/Field";
 import { Readout } from "../ui/Readout";
 import { ButtonLink } from "../ui/Button";
 import { useCalcTracking } from "./useCalcTracking";
 import { calcManualWork, validate, type ManualWorkInput } from "@/lib/calc/manualWork";
 
-type Cur = "RUB" | "EUR" | "USD";
-const sign: Record<Cur, string> = { RUB: "₽", EUR: "€", USD: "$" };
 const num = (v: number, d = 0) => new Intl.NumberFormat("ru-RU", { maximumFractionDigits: d }).format(v);
 type V = number | "";
 const val = (v: V) => (v === "" ? undefined : v);
 
 export function ManualWorkCalc() {
-  const [cur, setCur] = useState<Cur>("RUB");
   const [employees, setEmployees] = useState<V>(3);
   const [hours, setHours] = useState<V>(2);
   const [rate, setRate] = useState<V>(600);
   const [days, setDays] = useState<V>(21);
   const [share, setShare] = useState<V>(30);
-  const s = sign[cur];
+  const s = "₽";
 
   const input: Partial<ManualWorkInput> = {
     employees: val(employees), hoursPerDay: val(hours), hourlyRate: val(rate), workDays: val(days),
@@ -38,15 +35,11 @@ export function ManualWorkCalc() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
       <form className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5" onSubmit={(e) => e.preventDefault()} aria-label="Параметры расчёта">
-        <div>
-          <Segmented label="Валюта" value={cur} onChange={setCur}
-            options={[{ value: "RUB", label: "₽" }, { value: "EUR", label: "€" }, { value: "USD", label: "$" }]} />
-        </div>
         <NumberField label="Сотрудников с рутиной" value={employees} onChange={setEmployees} suffix="чел." min={0} error={errors.employees} />
         <NumberField label="Часов рутины в день" value={hours} onChange={setHours} suffix="ч" min={0} max={24} step={0.5} hint="на одного" error={errors.hoursPerDay} />
         <NumberField label="Цена часа сотрудника" value={rate} onChange={setRate} suffix={`${s}/ч`} min={0} hint="с налогами" error={errors.hourlyRate} />
         <NumberField label="Рабочих дней в месяц" value={days} onChange={setDays} suffix="дн." min={1} max={31} error={errors.workDays} />
-        <NumberField label="Можно автоматизировать" value={share} onChange={setShare} suffix="%" min={0} max={100} hint="ваша оценка" error={errors.automationShare} />
+        <div className="col-span-2"><NumberField label="Можно автоматизировать" value={share} onChange={setShare} suffix="%" min={0} max={100} hint="ваша оценка" error={errors.automationShare} /></div>
       </form>
 
       <div className="border-2 border-pipe bg-paper p-5 sm:p-6" aria-live="polite">

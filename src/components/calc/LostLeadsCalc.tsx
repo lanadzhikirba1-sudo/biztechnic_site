@@ -1,24 +1,23 @@
 "use client";
 import { useMemo, useState } from "react";
-import { NumberField, Segmented } from "../ui/Field";
+import { NumberField } from "../ui/Field";
 import { Readout } from "../ui/Readout";
 import { ButtonLink } from "../ui/Button";
 import { useCalcTracking } from "./useCalcTracking";
 import { calcLostLeads, validateLostLeads, type LostLeadsInput } from "@/lib/calc/lostLeads";
-import { curOptions, curSign, num, type Cur } from "@/lib/format";
+import { num } from "@/lib/format";
 
 type V = number | "";
 const val = (v: V) => (v === "" ? undefined : v);
 
 export function LostLeadsCalc() {
-  const [cur, setCur] = useState<Cur>("RUB");
   const [leads, setLeads] = useState<V>(300);
   const [loss, setLoss] = useState<V>(15);
   const [conv, setConv] = useState<V>(30);
   const [check, setCheck] = useState<V>(8000);
   const [margin, setMargin] = useState<V>("");
   const [costs, setCosts] = useState<V>("");
-  const s = curSign[cur];
+  const s = "₽";
 
   const input: Partial<LostLeadsInput> = {
     leads: val(leads), lossShare: val(loss), conversion: val(conv), avgCheck: val(check), margin: val(margin), extraCosts: val(costs),
@@ -32,7 +31,6 @@ export function LostLeadsCalc() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
       <form className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5" onSubmit={(e) => e.preventDefault()} aria-label="Параметры расчёта">
-        <div className="col-span-2"><Segmented label="Валюта" value={cur} onChange={setCur} options={curOptions} /></div>
         <NumberField label="Заявок в месяц" value={leads} onChange={setLeads} suffix="шт." min={0} hint="сайт, мессенджеры, звонки" error={errors.leads} />
         <NumberField label="Потерянных заявок" value={loss} onChange={setLoss} suffix="%" min={0} max={100} hint="без ответа или забытые" error={errors.lossShare} />
         <NumberField label="Конверсия в покупку" value={conv} onChange={setConv} suffix="%" min={0} max={100} error={errors.conversion} />
