@@ -8,8 +8,10 @@ import { channels, nodes, bizTypes, type Channel, type Entity } from "@/content/
   Цикл: разобрано → за 2 с системы выстраиваются в проводку конкретного типа бизнеса → держится → за 2 с разбирается → следующий тип.
   У каждой трубы и системы — точка с текстом «как должно быть / что может быть не так»; боли типа бизнеса видны под схемой.
 */
-const W = 440, H = 480, BW = 80, BH = 30, STUB = 62, MOVE = 2000;
+const W = 440, H = 480, BW = 76, BH = 30, STUB = 62, MOVE = 2000;
 const COLS = [125, 220, 315];
+/** В собранной схеме колонки чуть сдвинуты к центру — по краям остаются «коридоры» для труб от каналов */
+const ACOLS = [130, 220, 310];
 
 /** Разобранное состояние: 6 рядов по 3, с небольшим разбросом */
 const jitter = [[-3, 5], [3, -6], [-2, 7], [3, 5], [-3, -5], [2, -7]];
@@ -22,12 +24,47 @@ function assembled(chain: string[]) {
   const rows = Math.ceil(chain.length / 3), y0 = H / 2 - ((rows - 1) * 84) / 2;
   return new Map(chain.map((id, i) => {
     const r = Math.floor(i / 3), c = r % 2 ? 2 - (i % 3) : i % 3;
-    return [id, [COLS[c], y0 + r * 84] as [number, number]];
+    return [id, [ACOLS[c], y0 + r * 84] as [number, number]];
   }));
 }
 
 function end(c: Channel): [number, number] {
   return c.side === "left" ? [STUB + 4, c.at] : [W - STUB - 4, c.at];
+}
+/**
+  Трубы от каналов без пересечений: каждая идёт по своему вертикальному коридору у края и входит в бок системы.
+  Если система не у этого края — труба идёт поверх верхнего ряда и входит сверху.
+  Чем дальше канал от системы, тем ближе к схеме его коридор — так трубы не перекрещиваются.
+*/
+function channelRoutes(ids: string[], target: (id: string) => string, pos: (id: string) => [number, number]) {
+  const out: { id: string; d: string }[] = [];
+  const top = Math.min(...[...new Set(ids.map(target))].map((t) => pos(t)[1])) - 45;
+  for (const side of ["left", "right"] as const) {
+    const sideCh = ids.map((id) => channels.find((c) => c.id === id)!).filter((c) => c.side === side);
+    const s = side === "left" ? 1 : -1, edge = side === "left" ? 0 : W;
+    // по целям: в бок — если цель в крайней колонке со стороны канала
+    const groups = new Map<string, Channel[]>();
+    sideCh.forEach((c) => groups.set(target(c.id), [...(groups.get(target(c.id)) ?? []), c]));
+    let lane = 0;
+    for (const [t, list] of groups) {
+      const [tx, ty] = pos(t);
+      const sideEntry = side === "left" ? tx === ACOLS[0] : tx === ACOLS[2];
+      const byAt = [...list].sort((a, b) => a.at - b.at);
+      const byDist = [...list].sort((a, b) => Math.abs(a.at - ty) - Math.abs(b.at - ty));
+      for (const c of list) {
+        const x0 = edge + s * (STUB + 4);
+        const cx = edge + s * (72 + 7 * (lane + byDist.indexOf(c)));
+        if (sideEntry) {
+          const ey = ty + (byAt.indexOf(c) - (list.length - 1) / 2) * 8;
+          out.push({ id: c.id, d: `M${x0} ${c.at} H${cx} V${ey} H${tx - s * (BW / 2)}` });
+        } else {
+          out.push({ id: c.id, d: `M${x0} ${c.at} H${cx} V${top} H${tx} V${ty - BH / 2}` });
+        }
+      }
+      lane += list.length;
+    }
+  }
+  return out;
 }
 function curve([ax, ay]: [number, number], [bx, by]: [number, number]) {
   if (Math.abs(bx - ax) >= Math.abs(by - ay)) { const m = (ax + bx) / 2; return `M${ax} ${ay} C${m} ${ay} ${m} ${by} ${bx} ${by}`; }
@@ -78,10 +115,10 @@ export function WiringScheme() {
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
           aria-label={placed ? `Проводка для типа «${biz.title}»: ${biz.chain.map((id) => nodes.find((n) => n.id === id)!.title).join(" → ")}.`
             : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены.`}>
-          {/* Трубы между системами и от каналов к CRM */}
+          {/* Трубы между системами и от каналов */}
           {edges.map(([a, b]) => <g key={t + a + b} className="scheme-in"><Pipe d={curve(pos(a), pos(b))} size={9} slow /></g>)}
-          {phase === "together" && biz.channels.map((id) => (
-            <g key={t + id} className="scheme-in"><Pipe d={curve(end(channels.find((c) => c.id === id)!), pos(biz.chain[0]))} size={7} slow /></g>
+          {phase === "together" && channelRoutes(biz.channels, (id) => biz.links?.[id] ?? biz.chain[0], pos).map((r) => (
+            <g key={t + r.id} className="scheme-in"><Pipe d={r.d} size={6} slow /></g>
           ))}
 
           {channels.map((c) => {
@@ -101,7 +138,7 @@ export function WiringScheme() {
             return (
               <g key={n.id} className="wiring-node" style={{ transform: `translate(${x}px, ${y}px)`, opacity: dim ? 0 : 1 }}>
                 <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} fill={C.paper} stroke={C.pipe} strokeWidth={2.5} />
-                <text y={n.sub ? -1 : 4} textAnchor="middle" fontSize={n.sub ? 10 : 11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
+                <text y={n.sub ? -1 : 4} textAnchor="middle" fontSize={n.sub || n.title.length > 10 ? 10 : 11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
                 {n.sub && <text y={10} textAnchor="middle" fontSize={9} fill={C.ink2}>{n.sub}</text>}
               </g>
             );

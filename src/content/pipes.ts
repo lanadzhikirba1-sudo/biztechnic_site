@@ -15,10 +15,10 @@ export const channels: Channel[] = [
   { id: "site", title: "Сайт", what: "Формы, корзина, онлайн-запись", side: "left", at: 110, ...lead },
   { id: "ig", title: "Instagram", what: "Директ, комментарии", side: "left", at: 200, ...lead },
   { id: "wa", title: "WhatsApp", what: "Личные и рабочие номера", side: "left", at: 290, ...lead },
-  { id: "tg", title: "Telegram", what: "Личка, бот, канал", side: "right", at: 110, ...lead },
-  { id: "calls", title: "Звонки", what: "Телефония, записи разговоров", side: "right", at: 230,
+  { id: "tg", title: "Telegram", what: "Личка, бот, канал", side: "right", at: 350, ...lead },
+  { id: "calls", title: "Звонки", what: "Телефония, записи разговоров", side: "right", at: 110,
     good: "Звонок сам создаёт карточку клиента.", bad: "Пропущенный звонок — и никто не перезвонил." },
-  { id: "mp", title: "Маркетплейсы", what: "Ozon, Wildberries, Яндекс Маркет", side: "right", at: 350,
+  { id: "mp", title: "Маркетплейсы", what: "Ozon, Wildberries, Яндекс Маркет", side: "right", at: 230,
     good: "Заказы с площадок попадают в общий учёт.", bad: "Остатки и заказы на площадках сверяют вручную." },
   { id: "max", title: "MAX", what: "Мессенджер", side: "left", at: 380, ...lead },
 ];
@@ -32,7 +32,7 @@ export const nodes: Node[] = [
     good: "Таблица — это отчёт, а не место, где живут данные.", bad: "Одни данные в пяти таблицах, и какая актуальная — неизвестно." },
   { id: "pay", title: "Оплата", what: "Касса, эквайринг, ссылки на оплату",
     good: "Оплата сама отмечается в сделке.", bad: "Сверка оплат вручную: «а он заплатил?»" },
-  { id: "erp", title: "ERP", what: "Остатки, склад, закупки (1С, МойСклад)",
+  { id: "erp", title: "Учётная", sub: "система", what: "Остатки, заказы, себестоимость (1С, МойСклад)",
     good: "Остатки обновляются при каждой продаже.", bad: "Продали то, чего нет на складе." },
   { id: "tasks", title: "Задачи", what: "Поручения сотрудникам",
     good: "Задачи назначены, со сроком и видны всем.", bad: "Задачи теряются в чатах, непонятно, кто за что отвечает." },
@@ -64,13 +64,16 @@ export const nodes: Node[] = [
   Типы бизнеса: порядок систем (цепочка собирается «змейкой» по 3 в ряд), какие каналы подключены, где обычно течёт.
   Порядок согласован владелицей 2026-12-08.
 */
-export type BizType = { id: string; title: string; examples: string; channels: string[]; chain: string[]; pains: string[] };
+export type BizType = { id: string; title: string; examples: string; channels: string[]; chain: string[]; pains: string[];
+  /** Куда подключён канал, если не в первую систему цепочки (обычно CRM) */
+  links?: Record<string, string> };
 export const bizTypes: BizType[] = [
   { id: "visits", title: "Визиты", examples: "салоны, детские комнаты", channels: ["site", "ig", "wa", "calls"],
     chain: ["crm", "cal", "mail", "visits", "pay", "payroll", "an"],
     pains: ["Записи теряются в WhatsApp и Instagram", "Клиенты не приходят без напоминаний", "Зарплату мастерам считают вручную"] },
   { id: "trade", title: "Торговля", examples: "магазины, маркетплейсы", channels: ["site", "mp", "ig"],
-    chain: ["crm", "pay", "stock", "dlv", "erp", "buy", "acc", "an"],
+    links: { mp: "erp" },
+    chain: ["crm", "pay", "erp", "stock", "dlv", "buy", "acc", "an"],
     pains: ["Чтобы собрать цифры, нужно заглянуть в 5 экранов и свести всё в одну таблицу — нужен один дашборд со всеми источниками", "Остатки на складе и маркетплейсах не сходятся", "Закупки делают «на глаз»"] },
   { id: "saas", title: "SaaS", examples: "онлайн-сервисы и подписки", channels: ["site", "tg", "ig"],
     chain: ["crm", "pay", "mail", "tasks", "comms", "acc", "an"],
