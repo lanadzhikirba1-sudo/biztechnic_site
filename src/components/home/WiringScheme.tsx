@@ -1,74 +1,50 @@
 "use client";
 import { useEffect, useState } from "react";
 import { C, Pipe, Flange, Drop } from "../svg/pipe";
-import { channels, nodes, bizTypes, type Channel, type Entity } from "@/content/pipes";
+import { channels, nodes, bizTypes, type Entity } from "@/content/pipes";
 
 /*
-  Первый экран: трубы-каналы по краям, системы в середине.
-  Цикл: разобрано → за 2 с системы выстраиваются в проводку конкретного типа бизнеса → держится → за 2 с разбирается → следующий тип.
-  У каждой трубы и системы — точка с текстом «как должно быть / что может быть не так»; боли типа бизнеса видны под схемой.
+  Первый экран: системы бизнеса и трубы-каналы заявок справа (сторона клиента).
+  Цикл: разобрано → за 2 с системы встают на места проводки конкретного типа бизнеса → держится → за 2 с разбирается → следующий тип.
+  Проводка читается слева направо: ресурсы → переработка → продукт/услуга → клиент; ниже — деньги и поддержка.
+  Соединяются только соседние системы, каналы входят в правую колонку сбоку — трубы не пересекаются.
 */
-const W = 440, H = 480, BW = 76, BH = 30, STUB = 62, MOVE = 2000;
-const COLS = [125, 220, 315];
-/** В собранной схеме колонки чуть сдвинуты к центру — по краям остаются «коридоры» для труб от каналов */
-const ACOLS = [130, 220, 310];
+const W = 440, H = 460, BW = 76, BH = 30, STUB = 68, MOVE = 2000;
+const COLS = [44, 132, 220, 308], ROWS = [140, 230, 320];
+const RIGHT = COLS[3] + BW / 2, LANES = [356, 365];
 
-/** Разобранное состояние: 6 рядов по 3, с небольшим разбросом */
+/** Разобранное состояние: 4×4 с небольшим разбросом */
 const jitter = [[-3, 5], [3, -6], [-2, 7], [3, 5], [-3, -5], [2, -7]];
 const scattered = new Map(nodes.map((n, i) => {
   const [jx, jy] = jitter[i % jitter.length];
-  return [n.id, [COLS[i % 3] + jx, 75 + Math.floor(i / 3) * 70 + jy] as [number, number]];
+  return [n.id, [COLS[i % 4] + jx, 100 + Math.floor(i / 4) * 80 + jy] as [number, number]];
 }));
-/** Собранное состояние: цепочка «змейкой» по 3 в ряд — соседние системы соединены прямыми трубами */
-function assembled(chain: string[]) {
-  const rows = Math.ceil(chain.length / 3), y0 = H / 2 - ((rows - 1) * 84) / 2;
-  return new Map(chain.map((id, i) => {
-    const r = Math.floor(i / 3), c = r % 2 ? 2 - (i % 3) : i % 3;
-    return [id, [ACOLS[c], y0 + r * 84] as [number, number]];
-  }));
+const cellPos = ([c, r]: [number, number]): [number, number] => [COLS[c], ROWS[r]];
+
+/** Труба между соседними системами: от края до края */
+function edgePath([ax, ay]: [number, number], [bx, by]: [number, number]) {
+  if (ay === by) { const [l, r] = ax < bx ? [ax, bx] : [bx, ax]; return `M${l + BW / 2} ${ay} H${r - BW / 2}`; }
+  const [t, b] = ay < by ? [ay, by] : [by, ay]; return `M${ax} ${t + BH / 2} V${b - BH / 2}`;
 }
 
-function end(c: Channel): [number, number] {
-  return c.side === "left" ? [STUB + 4, c.at] : [W - STUB - 4, c.at];
+/** Каналы: каждая группа (по системе-цели) — свой вертикальный коллектор у правого края, вход в бок системы */
+function channelPaths(ids: string[], target: (id: string) => string, pos: (id: string) => [number, number]) {
+  const targets = [...new Set(ids.map(target))];
+  return ids.map((id) => {
+    const c = channels.find((x) => x.id === id)!, [, ty] = pos(target(id)), lane = LANES[targets.indexOf(target(id))] ?? LANES[0];
+    return { id, d: `M${W - STUB} ${c.at} H${lane} V${ty} H${RIGHT}` };
+  });
 }
-/**
-  Трубы от каналов без пересечений: каждая идёт по своему вертикальному коридору у края и входит в бок системы.
-  Если система не у этого края — труба идёт поверх верхнего ряда и входит сверху.
-  Чем дальше канал от системы, тем ближе к схеме его коридор — так трубы не перекрещиваются.
-*/
-function channelRoutes(ids: string[], target: (id: string) => string, pos: (id: string) => [number, number]) {
-  const out: { id: string; d: string }[] = [];
-  const top = Math.min(...[...new Set(ids.map(target))].map((t) => pos(t)[1])) - 45;
-  for (const side of ["left", "right"] as const) {
-    const sideCh = ids.map((id) => channels.find((c) => c.id === id)!).filter((c) => c.side === side);
-    const s = side === "left" ? 1 : -1, edge = side === "left" ? 0 : W;
-    // по целям: в бок — если цель в крайней колонке со стороны канала
-    const groups = new Map<string, Channel[]>();
-    sideCh.forEach((c) => groups.set(target(c.id), [...(groups.get(target(c.id)) ?? []), c]));
-    let lane = 0;
-    for (const [t, list] of groups) {
-      const [tx, ty] = pos(t);
-      const sideEntry = side === "left" ? tx === ACOLS[0] : tx === ACOLS[2];
-      const byAt = [...list].sort((a, b) => a.at - b.at);
-      const byDist = [...list].sort((a, b) => Math.abs(a.at - ty) - Math.abs(b.at - ty));
-      for (const c of list) {
-        const x0 = edge + s * (STUB + 4);
-        const cx = edge + s * (72 + 7 * (lane + byDist.indexOf(c)));
-        if (sideEntry) {
-          const ey = ty + (byAt.indexOf(c) - (list.length - 1) / 2) * 8;
-          out.push({ id: c.id, d: `M${x0} ${c.at} H${cx} V${ey} H${tx - s * (BW / 2)}` });
-        } else {
-          out.push({ id: c.id, d: `M${x0} ${c.at} H${cx} V${top} H${tx} V${ty - BH / 2}` });
-        }
-      }
-      lane += list.length;
-    }
-  }
-  return out;
-}
-function curve([ax, ay]: [number, number], [bx, by]: [number, number]) {
-  if (Math.abs(bx - ax) >= Math.abs(by - ay)) { const m = (ax + bx) / 2; return `M${ax} ${ay} C${m} ${ay} ${m} ${by} ${bx} ${by}`; }
-  const m = (ay + by) / 2; return `M${ax} ${ay} C${ax} ${m} ${bx} ${m} ${bx} ${by}`;
+
+/** Несколько труб, сходящихся в коллектор: сначала все стенки, потом просветы — чтобы стыки были чистыми */
+function PipeBundle({ paths, size }: { paths: { id: string; d: string }[]; size: number }) {
+  return (
+    <g fill="none" strokeLinejoin="round">
+      {paths.map((p) => <path key={"w" + p.id} d={p.d} stroke={C.pipe} strokeWidth={size} />)}
+      {paths.map((p) => <path key={"l" + p.id} d={p.d} stroke={C.paper} strokeWidth={size * 0.62} />)}
+      {paths.map((p) => <path key={"f" + p.id} d={p.d} stroke={C.data} strokeWidth={2} className="flow" opacity={0.8} style={{ animationDuration: "6s" }} />)}
+    </g>
+  );
 }
 
 type Phase = "apart" | "join" | "together" | "split";
@@ -87,16 +63,16 @@ export function WiringScheme() {
 
   const biz = bizTypes[t];
   const placed = phase === "join" || phase === "together";
-  const target = assembled(biz.chain);
-  const pos = (id: string) => (placed && target.get(id)) || scattered.get(id)!;
-  const inChain = new Set(biz.chain), linked = new Set(biz.channels);
-  const edges = phase === "together" ? biz.chain.slice(1).map((id, i) => [biz.chain[i], id]) : [];
+  const order = Object.keys(biz.grid);
+  const pos = (id: string): [number, number] => (placed && biz.grid[id] ? cellPos(biz.grid[id]) : scattered.get(id)!);
+  const inChain = new Set(order), linked = new Set(biz.channels);
+  const edges = phase === "together" ? biz.edges : [];
   const all: Entity[] = [...channels, ...nodes];
   const info = open ? all.find((e) => e.id === open)! : null;
   const dotAt = (e: Entity): [number, number] => {
     const c = channels.find((x) => x.id === e.id);
-    if (c) return [c.side === "left" ? STUB / 2 : W - STUB / 2, c.at];
-    const [x, y] = pos(e.id); return [x + BW / 2, y - BH / 2];
+    if (c) return [W - STUB / 2, c.at];
+    const [x, y] = pos(e.id); return [x + BW / 2 - 5, y - BH / 2];
   };
   const toggle = (id: string) => setOpen(open === id ? null : id);
   const [ix, iy] = info ? dotAt(info) : [0, 0];
@@ -113,22 +89,24 @@ export function WiringScheme() {
       </p>
       <div className="relative mt-1">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-          aria-label={placed ? `Проводка для типа «${biz.title}»: ${biz.chain.map((id) => nodes.find((n) => n.id === id)!.title).join(" → ")}.`
+          aria-label={placed ? `Проводка для типа «${biz.title}»: ${order.map((id) => nodes.find((n) => n.id === id)!.title).join(", ")}.`
             : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены.`}>
           {/* Трубы между системами и от каналов */}
-          {edges.map(([a, b]) => <g key={t + a + b} className="scheme-in"><Pipe d={curve(pos(a), pos(b))} size={9} slow /></g>)}
-          {phase === "together" && channelRoutes(biz.channels, (id) => biz.links?.[id] ?? biz.chain[0], pos).map((r) => (
-            <g key={t + r.id} className="scheme-in"><Pipe d={r.d} size={6} slow /></g>
-          ))}
+          {edges.map(([a, b]) => <g key={t + a + b} className="scheme-in"><Pipe d={edgePath(pos(a), pos(b))} size={9} slow /></g>)}
+          {phase === "together" && (
+            <g key={"ch" + t} className="scheme-in">
+              <PipeBundle size={6} paths={channelPaths(biz.channels, (id) => biz.links?.[id] ?? "crm", pos)} />
+            </g>
+          )}
 
           {channels.map((c) => {
-            const on = phase === "together" && linked.has(c.id), [ex, ey] = end(c);
+            const on = phase === "together" && linked.has(c.id);
             return (
               <g key={c.id}>
-                <Pipe d={c.side === "left" ? `M0 ${c.at} H${STUB}` : `M${W} ${c.at} H${W - STUB}`} size={11} flow={on} />
-                <Flange x={c.side === "left" ? STUB : W - STUB} y={c.at} size={11} />
-                {!on && <Drop x={ex} y={ey + 8} s={0.5} className="drip" />}
-                <text x={c.side === "left" ? 4 : W - 4} y={c.at - 11} textAnchor={c.side === "left" ? "start" : "end"} fontSize={11} fontWeight={700} fill="var(--color-ink)">{c.title}</text>
+                <Pipe d={`M${W} ${c.at} H${W - STUB}`} size={11} flow={on} />
+                <Flange x={W - STUB} y={c.at} size={11} />
+                {!on && <Drop x={W - STUB - 4} y={c.at + 8} s={0.5} className="drip" />}
+                <text x={W - STUB + 4} y={c.at - 11} fontSize={c.title.length > 9 ? 8.5 : 10} fontWeight={700} fill="var(--color-ink)">{c.title}</text>
               </g>
             );
           })}
@@ -138,7 +116,7 @@ export function WiringScheme() {
             return (
               <g key={n.id} className="wiring-node" style={{ transform: `translate(${x}px, ${y}px)`, opacity: dim ? 0 : 1 }}>
                 <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} fill={C.paper} stroke={C.pipe} strokeWidth={2.5} />
-                <text y={n.sub ? -1 : 4} textAnchor="middle" fontSize={n.sub || n.title.length > 10 ? 10 : 11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
+                <text y={n.sub ? -1 : 4} textAnchor="middle" fontSize={n.title.length > 11 ? 9 : n.sub || n.title.length > 10 ? 10 : 11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
                 {n.sub && <text y={10} textAnchor="middle" fontSize={9} fill={C.ink2}>{n.sub}</text>}
               </g>
             );
