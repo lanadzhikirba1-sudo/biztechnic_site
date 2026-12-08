@@ -15,7 +15,7 @@ export function ServiceGrid({ exclude }: { exclude?: string }) {
         const n = services.indexOf(s) + 1;
         return (
           <Card key={s.slug} number={String(n).padStart(2, "0")} title={s.title} icon={<Icon size={40} />} href={`/services/${s.slug}`}
-            meta={<span className="inline-flex items-center gap-2 text-sm font-semibold text-pipe">Подробнее <ArrowIcon /></span>}>
+            meta={<div className="flex flex-wrap items-center justify-between gap-2">{s.price && <span className="font-mono text-sm text-data-ink">{s.price}</span>}<span className="inline-flex items-center gap-2 text-sm font-semibold text-pipe">Подробнее <ArrowIcon /></span></div>}>
             {s.summary}
           </Card>
         );

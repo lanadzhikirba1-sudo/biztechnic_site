@@ -145,3 +145,7 @@
 @keyframes schemeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .scheme-in { animation: schemeIn 0.5s ease both; }
 @media (prefers-reduced-motion: reduce) { .scheme-in { animation: none; } }
+
+/* Проводка: системы переезжают на свои места за 2 с */
+.wiring-node { transition: transform 2s ease-in-out, opacity 1s ease; }
+@media (prefers-reduced-motion: reduce) { .wiring-node { transition: none; } }

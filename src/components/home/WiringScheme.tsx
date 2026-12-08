@@ -1,119 +1,124 @@
 "use client";
 import { useEffect, useState } from "react";
 import { C, Pipe, Flange, Drop } from "../svg/pipe";
-import { channels, nodes, wirings, type Channel, type Entity } from "@/content/pipes";
+import { channels, nodes, bizTypes, type Channel, type Entity } from "@/content/pipes";
 
 /*
-  Первый экран: трубы-каналы по краям и узлы-системы в середине.
-  Сначала ничего не соединено (трубы капают), затем непрерывно собираются разные варианты проводки — у каждого бизнеса своя.
-  У каждой трубы и узла есть точка: по нажатию — что это, как должно быть и что может быть не так.
+  Первый экран: трубы-каналы по краям, системы в середине.
+  Цикл: разобрано → за 2 с системы выстраиваются в проводку конкретного типа бизнеса → держится → за 2 с разбирается → следующий тип.
+  У каждой трубы и системы — точка с текстом «как должно быть / что может быть не так»; боли типа бизнеса видны под схемой.
 */
-const W = 440, H = 440, BW = 84, BH = 26, STUB = 62;
+const W = 440, H = 480, BW = 80, BH = 30, STUB = 62, MOVE = 2000;
+const COLS = [125, 220, 315];
 
-/** Конец трубы-канала внутри схемы */
+/** Разобранное состояние: 6 рядов по 3, с небольшим разбросом */
+const jitter = [[-3, 5], [3, -6], [-2, 7], [3, 5], [-3, -5], [2, -7]];
+const scattered = new Map(nodes.map((n, i) => {
+  const [jx, jy] = jitter[i % jitter.length];
+  return [n.id, [COLS[i % 3] + jx, 75 + Math.floor(i / 3) * 70 + jy] as [number, number]];
+}));
+/** Собранное состояние: цепочка «змейкой» по 3 в ряд — соседние системы соединены прямыми трубами */
+function assembled(chain: string[]) {
+  const rows = Math.ceil(chain.length / 3), y0 = H / 2 - ((rows - 1) * 84) / 2;
+  return new Map(chain.map((id, i) => {
+    const r = Math.floor(i / 3), c = r % 2 ? 2 - (i % 3) : i % 3;
+    return [id, [COLS[c], y0 + r * 84] as [number, number]];
+  }));
+}
+
 function end(c: Channel): [number, number] {
-  if (c.side === "left") return [STUB + 4, c.at];
-  if (c.side === "right") return [W - STUB - 4, c.at];
-  if (c.side === "top") return [c.at, STUB - 6];
-  return [c.at, H - STUB + 6];
+  return c.side === "left" ? [STUB + 4, c.at] : [W - STUB - 4, c.at];
 }
-function stub(c: Channel) {
-  if (c.side === "left") return `M0 ${c.at} H${STUB}`;
-  if (c.side === "right") return `M${W} ${c.at} H${W - STUB}`;
-  if (c.side === "top") return `M${c.at} 0 V${STUB - 10}`;
-  return `M${c.at} ${H} V${H - STUB + 10}`;
-}
-const pos = new Map<string, [number, number]>([...channels.map((c) => [c.id, end(c)] as [string, [number, number]]), ...nodes.map((n) => [n.id, [n.x, n.y]] as [string, [number, number]])]);
-function link(a: string, b: string) {
-  const [ax, ay] = pos.get(a)!, [bx, by] = pos.get(b)!;
+function curve([ax, ay]: [number, number], [bx, by]: [number, number]) {
   if (Math.abs(bx - ax) >= Math.abs(by - ay)) { const m = (ax + bx) / 2; return `M${ax} ${ay} C${m} ${ay} ${m} ${by} ${bx} ${by}`; }
   const m = (ay + by) / 2; return `M${ax} ${ay} C${ax} ${m} ${bx} ${m} ${bx} ${by}`;
 }
-/** Где стоит точка-подсказка */
-function dot(e: Entity): [number, number] {
-  const c = channels.find((x) => x.id === e.id);
-  if (c) {
-    if (c.side === "left") return [STUB / 2, c.at];
-    if (c.side === "right") return [W - STUB / 2, c.at];
-    if (c.side === "top") return [c.at, STUB / 2 - 4];
-    return [c.at, H - STUB / 2 + 4];
-  }
-  const n = e as (typeof nodes)[number];
-  return [n.x + BW / 2, n.y - BH / 2];
-}
-const all: Entity[] = [...channels, ...nodes];
+
+type Phase = "apart" | "join" | "together" | "split";
+const next: Record<Phase, [Phase, number]> = { apart: ["join", 1500], join: ["together", MOVE], together: ["split", 3500], split: ["apart", MOVE] };
 
 export function WiringScheme() {
-  // step 0 — ничего не соединено; дальше варианты проводки собираются по одной трубе (shown)
-  const [{ step, shown, hold }, setS] = useState({ step: 0, shown: 0, hold: 0 });
+  const [t, setT] = useState(0);
+  const [phase, setPhase] = useState<Phase>("apart");
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
-    if (open) return; // пауза только пока открыта подсказка
-    const t = setInterval(() => setS(({ step, shown, hold }) => {
-      const total = step ? wirings[step - 1].length : 0;
-      if (shown < total) return { step, shown: shown + 1, hold: 0 };
-      if (hold < (step ? 6 : 4)) return { step, shown, hold: hold + 1 };
-      return { step: (step + 1) % (wirings.length + 1), shown: 0, hold: 0 };
-    }), 450);
-    return () => clearInterval(t);
-  }, [open]);
+    if (open) return; // пауза, пока открыта подсказка
+    const [to, ms] = next[phase];
+    const id = setTimeout(() => { setPhase(to); if (to === "apart") setT((v) => (v + 1) % bizTypes.length); }, ms);
+    return () => clearTimeout(id);
+  }, [phase, open]);
 
-  const edges = step ? wirings[step - 1].slice(0, shown) : [];
-  const used = new Set(edges.flat());
+  const biz = bizTypes[t];
+  const placed = phase === "join" || phase === "together";
+  const target = assembled(biz.chain);
+  const pos = (id: string) => (placed && target.get(id)) || scattered.get(id)!;
+  const inChain = new Set(biz.chain), linked = new Set(biz.channels);
+  const edges = phase === "together" ? biz.chain.slice(1).map((id, i) => [biz.chain[i], id]) : [];
+  const all: Entity[] = [...channels, ...nodes];
   const info = open ? all.find((e) => e.id === open)! : null;
-  const [ix, iy] = info ? dot(info) : [0, 0];
+  const dotAt = (e: Entity): [number, number] => {
+    const c = channels.find((x) => x.id === e.id);
+    if (c) return [c.side === "left" ? STUB / 2 : W - STUB / 2, c.at];
+    const [x, y] = pos(e.id); return [x + BW / 2, y - BH / 2];
+  };
+  const toggle = (id: string) => setOpen(open === id ? null : id);
+  const [ix, iy] = info ? dotAt(info) : [0, 0];
+  const state = phase === "apart" ? "Не соединено" : phase === "split" ? "Разбираем" : `${biz.title}`;
 
   return (
     <figure className="relative border-2 border-pipe bg-paper p-3 sm:p-5">
       <figcaption className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px] uppercase tracking-widest text-ink-2">
         <span>Проводка бизнеса</span>
-        <span className={step ? "text-data-ink" : "text-loss-ink"}>{step ? `Вариант ${step} из ${wirings.length}` : "Не соединено"}</span>
+        <span className={placed ? "text-data-ink" : "text-loss-ink"}>{state}</span>
       </figcaption>
       <p className="mt-3 text-xl font-extrabold leading-tight tracking-tight text-pipe">
-        {step ? (shown < wirings[step - 1].length ? "Соединяем трубы…" : "Так трубы могут быть соединены") : "Соединены ли ваши трубы?"}
+        {placed ? <>Проводка: {biz.title.toLowerCase()} <span className="text-base font-semibold text-ink-2">· {biz.examples}</span></> : "Соединены ли ваши трубы?"}
       </p>
       <div className="relative mt-1">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-          aria-label={step
-            ? `Вариант проводки: ${edges.map(([a, b]) => `${all.find((e) => e.id === a)!.title} → ${all.find((e) => e.id === b)!.title}`).join(", ")}.`
-            : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены между собой.`}>
-          {/* Соединения варианта */}
-          {edges.map(([a, b]) => <g key={step + a + b} className="scheme-in"><Pipe d={link(a, b)} size={8} slow /></g>)}
+          aria-label={placed ? `Проводка для типа «${biz.title}»: ${biz.chain.map((id) => nodes.find((n) => n.id === id)!.title).join(" → ")}.`
+            : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены.`}>
+          {/* Трубы между системами и от каналов к CRM */}
+          {edges.map(([a, b]) => <g key={t + a + b} className="scheme-in"><Pipe d={curve(pos(a), pos(b))} size={9} slow /></g>)}
+          {phase === "together" && biz.channels.map((id) => (
+            <g key={t + id} className="scheme-in"><Pipe d={curve(end(channels.find((c) => c.id === id)!), pos(biz.chain[0]))} size={7} slow /></g>
+          ))}
 
-          {/* Трубы-каналы */}
           {channels.map((c) => {
-            const [ex, ey] = end(c), on = used.has(c.id);
-            const lx = c.side === "left" ? 4 : c.side === "right" ? W - 4 : c.at + 10;
-            const ly = c.side === "top" ? 12 : c.side === "bottom" ? H - 4 : c.at - 11;
+            const on = phase === "together" && linked.has(c.id), [ex, ey] = end(c);
             return (
               <g key={c.id}>
-                <Pipe d={stub(c)} size={11} flow={on} />
-                <Flange x={c.side === "left" ? STUB : c.side === "right" ? W - STUB : c.at} y={c.side === "top" ? STUB - 10 : c.side === "bottom" ? H - STUB + 10 : c.at} size={11} vertical={c.side === "top" || c.side === "bottom"} />
-                {!on && <Drop x={ex} y={ey + (c.side === "top" ? 10 : 8)} s={0.5} className="drip" />}
-                <text x={lx} y={ly} textAnchor={c.side === "right" ? "end" : "start"} fontSize={11} fontWeight={700} fill="var(--color-ink)">{c.title}</text>
+                <Pipe d={c.side === "left" ? `M0 ${c.at} H${STUB}` : `M${W} ${c.at} H${W - STUB}`} size={11} flow={on} />
+                <Flange x={c.side === "left" ? STUB : W - STUB} y={c.at} size={11} />
+                {!on && <Drop x={ex} y={ey + 8} s={0.5} className="drip" />}
+                <text x={c.side === "left" ? 4 : W - 4} y={c.at - 11} textAnchor={c.side === "left" ? "start" : "end"} fontSize={11} fontWeight={700} fill="var(--color-ink)">{c.title}</text>
               </g>
             );
           })}
 
-          {/* Узлы-системы */}
-          {nodes.map((n) => (
-            <g key={n.id} opacity={step && !used.has(n.id) ? 0.35 : 1} style={{ transition: "opacity .5s" }}>
-              <rect x={n.x - BW / 2} y={n.y - BH / 2} width={BW} height={BH} fill={C.paper} stroke={C.pipe} strokeWidth={2.5} />
-              <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
-            </g>
-          ))}
-
-          {/* Точки-подсказки */}
-          {all.map((e) => {
-            const [x, y] = dot(e);
+          {nodes.map((n) => {
+            const [x, y] = pos(n.id), dim = placed && !inChain.has(n.id);
             return (
-              <g key={e.id} role="button" tabIndex={0} aria-expanded={open === e.id} aria-label={`${e.title}: как должно быть и что может быть не так`}
-                className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-[var(--color-data-ink)]"
-                onClick={() => setOpen(open === e.id ? null : e.id)}
-                onKeyDown={(k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); setOpen(open === e.id ? null : e.id); } }}>
-                <circle cx={x} cy={y} r={14} fill="transparent" />
-                <circle cx={x} cy={y} r={7} fill={open === e.id ? C.loss : C.paper} stroke={C.loss} strokeWidth={2} />
-                <path d={`M${x - 3.5} ${y} H${x + 3.5} M${x} ${y - 3.5} V${y + 3.5}`} stroke={open === e.id ? C.paper : C.loss} strokeWidth={1.8} />
+              <g key={n.id} className="wiring-node" style={{ transform: `translate(${x}px, ${y}px)`, opacity: dim ? 0 : 1 }}>
+                <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} fill={C.paper} stroke={C.pipe} strokeWidth={2.5} />
+                <text y={n.sub ? -1 : 4} textAnchor="middle" fontSize={n.sub ? 10 : 11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
+                {n.sub && <text y={10} textAnchor="middle" fontSize={9} fill={C.ink2}>{n.sub}</text>}
+              </g>
+            );
+          })}
+
+          {all.map((e) => {
+            const [x, y] = dotAt(e);
+            const hidden = placed && nodes.some((n) => n.id === e.id) && !inChain.has(e.id);
+            if (hidden) return null;
+            return (
+              <g key={e.id} className="wiring-node" style={{ transform: `translate(${x}px, ${y}px)` }}
+                role="button" tabIndex={0} aria-expanded={open === e.id} aria-label={`${e.title}: как должно быть и что может быть не так`}
+                onClick={() => toggle(e.id)}
+                onKeyDown={(k) => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); toggle(e.id); } }}>
+                <circle r={15} fill="transparent" />
+                <circle r={7} fill={open === e.id ? C.loss : C.paper} stroke={C.loss} strokeWidth={2} />
+                <path d="M-3.5 0 H3.5 M0 -3.5 V3.5" stroke={open === e.id ? C.paper : C.loss} strokeWidth={1.8} />
               </g>
             );
           })}
@@ -121,7 +126,7 @@ export function WiringScheme() {
         {info && (
           <div role="status" className="absolute z-10 w-64 border-2 border-pipe bg-paper p-3 text-sm shadow-[4px_4px_0_var(--color-line)]"
             style={{ left: `clamp(0px, calc(${(ix / W) * 100}% - 8rem), calc(100% - 16rem))`, top: `calc(${(iy / H) * 100}% + 14px)` }}>
-            <p className="font-bold text-pipe">{info.title}</p>
+            <p className="font-bold text-pipe">{info.title}{"sub" in info && info.sub ? ` ${info.sub}` : ""}</p>
             <p className="font-mono text-[11px] text-ink-2">{info.what}</p>
             <p className="mt-2"><span className="font-mono text-[11px] uppercase text-data-ink">Как должно быть</span><br />{info.good}</p>
             <p className="mt-2"><span className="font-mono text-[11px] uppercase text-loss-ink">Что может быть не так</span><br />{info.bad}</p>
@@ -129,9 +134,17 @@ export function WiringScheme() {
           </div>
         )}
       </div>
-      <p className="mt-2 text-sm text-ink-2">У каждого бизнеса своя проводка — под свои процессы. Нажмите на точку, чтобы узнать, что может быть не так.</p>
+
+      {/* Боли — на виду, без нажатий */}
+      <div className="mt-2 border-t border-line pt-3" aria-live="polite">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-loss-ink">Где обычно течёт · {biz.title}</p>
+        <ul key={biz.id} className="scheme-in mt-2 grid gap-1.5 text-sm text-ink">
+          {biz.pains.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-loss" />{p}</li>)}
+        </ul>
+      </div>
+      <p className="mt-3 text-sm text-ink-2">У каждого бизнеса своя проводка — под свои процессы. Схемы — примеры, а не готовые решения.</p>
       <div className="mt-3 flex gap-1.5" aria-hidden>
-        {[0, ...wirings.map((_, k) => k + 1)].map((k) => <span key={k} className={`h-1.5 flex-1 ${k === step ? (k ? "bg-pipe" : "bg-loss") : "bg-line"}`} />)}
+        {bizTypes.map((b, k) => <span key={b.id} className={`h-1.5 flex-1 ${k === t ? "bg-pipe" : "bg-line"}`} />)}
       </div>
     </figure>
   );

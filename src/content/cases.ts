@@ -6,6 +6,8 @@ export type CaseStudy = {
   problem: string; approach: string; result: string;
   sections: { id: string; title: string; text: string[] }[];
   links?: { label: string; href: string }[];
+  /** ориентир стоимости, согласован владелицей */
+  price?: string;
   /** CTA внизу кейса; без него — общий из страницы кейса */
   cta?: { title: string; text: string };
   status: "draft" | "review" | "published";
@@ -13,7 +15,7 @@ export type CaseStudy = {
 
 export const cases: CaseStudy[] = [
   {
-    slug: "crm-detskie-igrovye", no: "01", client: "Chara Chichi", industry: "Сеть детских игровых комнат", year: "2026",
+    slug: "crm-detskie-igrovye", price: "≈ 30 000 ₽ и около недели работы + месяц поддержки за 10 000 ₽", no: "01", client: "Chara Chichi", industry: "Сеть детских игровых комнат", year: "2026",
     title: "Своя CRM для сети детских игровых: в 10 раз дешевле подписки",
     lead: "Две детские игровые комнаты в Ереване вели клиентов в таблице. Готовые CRM брали плату за каждого сотрудника — для смен это выходило дорого. Сделали небольшую CRM под их процессы с интерфейсом в Telegram.",
     problem: "Клиенты в таблице, нет прозрачного списка; готовые CRM дорогие из-за оплаты за каждого сотрудника.",
@@ -43,7 +45,7 @@ export const cases: CaseStudy[] = [
     status: "published",
   },
   {
-    slug: "voronka-oplaty-kvestov", no: "02", client: "Algarve Quest", industry: "Туризм, онлайн-продажи", year: "2026",
+    slug: "voronka-oplaty-kvestov", price: "≈ 20 000 ₽", no: "02", client: "Algarve Quest", industry: "Туризм, онлайн-продажи", year: "2026",
     title: "Путь до оплаты: 3 шага вместо 12",
     lead: "Квесты-прогулки без гида по городам Алгарве продаются онлайн. Чтобы купить, турист проходил регистрацию и подтверждение почты ещё до оплаты — 12 шагов. Сократили путь до трёх и поставили счётчики на каждый шаг.",
     problem: "Регистрация и код из почты до оплаты, доступ не сразу — 12 шагов до покупки.",

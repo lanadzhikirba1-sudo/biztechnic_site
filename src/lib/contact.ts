@@ -26,9 +26,25 @@ export const countries: Country[] = [
 
 export const digits = (s: string) => s.replace(/\D/g, "");
 
+/**
+  Цифры национального номера: убираем код страны и «8» в начале,
+  если номер вставили или подставило автозаполнение (+7 999…, 8 999…).
+*/
+function nationalDigits(input: string, c: Country): string {
+  let d = digits(input);
+  const n = c.mask ? (c.mask.match(/#/g) ?? []).length : 15;
+  if (!c.dial) return d;
+  if (input.trim().startsWith("+") && d.startsWith(c.dial)) return d.slice(c.dial.length);
+  // В России национальный номер не начинается с 7 или 8 — это код страны или «восьмёрка»
+  if (c.code === "RU" && /^[78]/.test(d)) return d.slice(1);
+  if (c.code === "KZ" && d.length > n && /^[78]/.test(d)) return d.slice(1);
+  if (d.length > n && d.startsWith(c.dial)) d = d.slice(c.dial.length);
+  return d;
+}
+
 /** Форматирует введённые цифры по маске страны. */
 export function formatPhone(input: string, c: Country): string {
-  const d = digits(input).slice(0, c.mask ? (c.mask.match(/#/g) ?? []).length : 15);
+  const d = nationalDigits(input, c).slice(0, c.mask ? (c.mask.match(/#/g) ?? []).length : 15);
   if (!c.mask) return d;
   let out = "", i = 0;
   for (const ch of c.mask) {

@@ -11,6 +11,13 @@ describe("contact", () => {
     expect(phoneComplete("(925) 709-45-11", ru)).toBe(true);
     expect(phoneComplete("(925) 709", ru)).toBe(false);
   });
+  it("номер с +7 / 8 и автозаполнение", () => {
+    expect(formatPhone("+7 999 123-45-67", ru)).toBe("(999) 123-45-67");
+    expect(formatPhone("89991234567", ru)).toBe("(999) 123-45-67");
+    expect(formatPhone("8", ru)).toBe("");
+    expect(formatPhone("+374 77 123456", am)).toBe("77 123-456");
+    expect(formatPhone("37477123456", am)).toBe("77 123-456");
+  });
   it("маска Армении и «другая страна»", () => {
     expect(formatPhone("77123456", am)).toBe("77 123-456");
     expect(fullPhone("77 123-456", am)).toBe("+374 77 123-456");

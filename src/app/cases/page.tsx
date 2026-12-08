@@ -20,7 +20,7 @@ export default function CasesPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           {cases.length ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {cases.map((c) => <Card key={c.slug} number={c.no} title={c.title} href={`/cases/${c.slug}`} meta={<span className="font-mono text-sm text-ink-2">{c.client} · {c.industry} · {c.year}</span>}>{c.result}</Card>)}
+              {cases.map((c) => <Card key={c.slug} number={c.no} title={c.title} href={`/cases/${c.slug}`} meta={<span className="font-mono text-sm text-ink-2">{c.client} · {c.industry} · {c.year}{c.price && <><br />{c.price}</>}</span>}>{c.result}</Card>)}
             </div>
           ) : (
             <div className="corner-ticks max-w-3xl border-2 border-dashed border-line bg-paper-2 p-8">

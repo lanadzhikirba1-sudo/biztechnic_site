@@ -11,7 +11,6 @@ export const site = {
   nav: [
     { href: "/", label: "Бизнес-техник" },
     { href: "/services", label: "Услуги" },
-    { href: "/leaks", label: "Бизнес-протечки" },
     { href: "/cases", label: "Кейсы" },
     { href: "/tools", label: "Инструменты" },
     { href: "/about", label: "Обо мне" },
