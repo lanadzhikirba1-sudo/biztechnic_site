@@ -35,11 +35,12 @@ export default function Home() {
             <p className="mt-4 max-w-xl text-lg text-ink-2">
               Нахожу, где бизнес теряет ресурсы, ремонтирую процессы, соединяю системы и автоматизирую рутину.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {/* На телефоне главная кнопка — справа, под большим пальцем; пояснение — сразу под ней */}
+            <div className="mt-8 flex flex-col items-end gap-2 sm:items-start">
               <ButtonLink href="/diagnostics">Вызвать бизнес-техника на диагностику</ButtonLink>
-              <ButtonLink href="#gde-techet" variant="secondary">Проверить, где у вас течёт</ButtonLink>
+              <p className="max-w-sm text-right font-mono text-sm text-ink-2 sm:text-left">30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения.</p>
+              <ButtonLink href="#gde-techet" variant="secondary" className="mt-3">Посмотреть типичные протечки</ButtonLink>
             </div>
-            <p className="mt-4 font-mono text-sm text-ink-2">30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения.</p>
           </div>
           <WiringScheme />
         </div>

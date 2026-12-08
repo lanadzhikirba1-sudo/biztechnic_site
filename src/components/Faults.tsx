@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Tag } from "./ui/Tag";
+import { ButtonLink } from "./ui/Button";
 import { ArrowIcon } from "./svg/icons";
 import { FaultMoney, FaultClog, FaultBreak, FaultRoutine, FaultNoMeter, FaultPressure, FaultSlow, FaultCheckout, FaultSteps } from "./svg/faults";
 
@@ -44,7 +45,7 @@ export function FaultCards() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {ordered().map(({ code, resource, title, text, href, Art, cta }) => (
-        <Link key={code} href={href} className="anim-on-hover group corner-ticks flex flex-col border border-line bg-paper transition-colors hover:border-pipe">
+        <div key={code} className="anim-on-hover corner-ticks flex flex-col border border-line bg-paper transition-colors hover:border-pipe">
           <div className="flex items-center justify-between border-b border-line px-4 py-2 font-mono text-xs uppercase tracking-wider">
             <span className="text-ink-2">Неисправность <span className="text-pipe font-medium">{code}</span></span>
             <Tag tone="loss">{resource}</Tag>
@@ -55,11 +56,14 @@ export function FaultCards() {
           <div className="flex flex-1 flex-col p-5">
             <h3 className="text-xl font-bold leading-tight text-pipe">{title}</h3>
             <p className="mt-2 text-base text-ink-2">{text}</p>
-            <span className="mt-auto inline-flex items-center gap-2 pt-5 font-semibold text-pipe underline decoration-2 underline-offset-4 group-hover:decoration-loss">
-              {cta ?? "Как исправить"} <ArrowIcon />
-            </span>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
+              <Link href={href} className="group inline-flex items-center gap-2 font-semibold text-pipe underline decoration-2 underline-offset-4 hover:decoration-loss">
+                {cta ?? "Как исправить"} <ArrowIcon />
+              </Link>
+              <ButtonLink href="/diagnostics" className="min-h-10! px-4! text-sm!">Заказать диагностику</ButtonLink>
+            </div>
           </div>
-        </Link>
+        </div>
       ))}
     </div>
   );
