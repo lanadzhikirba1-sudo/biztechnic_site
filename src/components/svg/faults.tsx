@@ -1,5 +1,5 @@
 /*
-  Иллюстрации неисправностей для блока «Что у вас сломалось?».
+  Иллюстрации неисправностей для блока «Проверьте, где у вас течёт».
   viewBox 320×150, общая магистраль на y=90.
 */
 import { C, Pipe, Flange, Drop, Label } from "./pipe";
@@ -43,34 +43,35 @@ export const FaultClog = () => (
 );
 
 export const FaultBreak = () => (
-  <Frame title="Instagram, WhatsApp, MAX и CRM не соединены, данные переносят вручную">
-    <Pipe d="M0 40 H96" flow={false} size={16} /><Flange x={96} y={40} size={16} />
-    <Pipe d="M0 112 H96" flow={false} size={16} /><Flange x={96} y={112} size={16} />
-    <Pipe d="M320 40 H224" flow={false} size={16} /><Flange x={224} y={40} size={16} />
-    <Pipe d="M320 112 H224" flow={false} size={16} /><Flange x={224} y={112} size={16} />
+  <Frame title="CRM в центре: Instagram, WhatsApp, сайт и MAX к ней не подключены, заявки переносят вручную">
+    <Pipe d="M0 40 H84" flow={false} size={16} /><Flange x={84} y={40} size={16} />
+    <Pipe d="M0 112 H84" flow={false} size={16} /><Flange x={84} y={112} size={16} />
+    <Pipe d="M320 40 H236" flow={false} size={16} /><Flange x={236} y={40} size={16} />
+    <Pipe d="M320 112 H236" flow={false} size={16} /><Flange x={236} y={112} size={16} />
     <Label x={6} y={22}>INSTAGRAM</Label><Label x={6} y={140}>WHATSAPP</Label>
-    <Label x={314} y={22} anchor="end">MAX</Label><Label x={314} y={140} anchor="end">CRM</Label>
-    <path d="M147 70 l5 26 h16 l5 -26z" fill={C.paper} stroke={C.pipe} strokeWidth={2} />
-    <path d="M147 70 q13 -16 26 0" stroke={C.pipe} strokeWidth={1.5} fill="none" />
-    <path d="M104 44 q30 4 40 26 M104 108 q30 -4 40 -18 M216 44 q-30 4 -40 26 M216 108 q-30 -4 -40 -18" stroke={C.loss} strokeWidth={2} strokeDasharray="4 4" fill="none" />
-    <Label x={160} y={124} tone="loss" anchor="middle">вручную</Label>
+    <Label x={314} y={22} anchor="end">САЙТ</Label><Label x={314} y={140} anchor="end">MAX</Label>
+    {/* CRM — сюда должны стекаться все заявки */}
+    <rect x={128} y={56} width={64} height={40} fill={C.paper} stroke={C.pipe} strokeWidth={3} />
+    <text x={160} y={81} textAnchor="middle" fontFamily={C.mono} fontSize={14} fontWeight={700} fill={C.pipe}>CRM</text>
+    <path d="M92 44 q24 4 34 18 M92 108 q24 -4 34 -18 M228 44 q-24 4 -34 18 M228 108 q-24 -4 -34 -18" stroke={C.loss} strokeWidth={2} strokeDasharray="4 4" fill="none" />
+    <Drop x={88} y={54} s={0.5} className="drip" /><Drop x={232} y={126} s={0.5} className="drip" />
+    <Label x={160} y={122} tone="loss" anchor="middle">вручную</Label>
   </Frame>
 );
 
 export const FaultRoutine = () => (
-  <Frame title="Вентиль, который приходится крутить вручную: несколько часов в день уходят на рутину">
-    <Pipe d="M0 100 H320" />
-    <path d="M106 86 l24 14 -24 14z M154 86 l-24 14 24 14z" fill={C.paper} stroke={C.pipe} strokeWidth={2} />
-    <path d="M130 100 V58" stroke={C.pipe} strokeWidth={3} />
+  <Frame title="Вентиль, который приходится крутить вручную: 3 часа в день уходят на рутину">
+    <Pipe d="M0 124 H320" />
+    <path d="M136 112 l24 12 -24 12z M184 112 l-24 12 24 12z" fill={C.paper} stroke={C.pipe} strokeWidth={2} />
+    <path d="M160 124 V92" stroke={C.pipe} strokeWidth={3} />
     <g className="spin">
-      <circle cx={130} cy={46} r={18} fill="none" stroke={C.pipe} strokeWidth={3} />
-      <path d="M130 28 V64 M112 46 H148" stroke={C.pipe} strokeWidth={2} />
+      <circle cx={160} cy={78} r={14} fill="none" stroke={C.pipe} strokeWidth={3} />
+      <path d="M160 64 V92 M146 78 H174" stroke={C.pipe} strokeWidth={2} />
     </g>
-    <circle cx={226} cy={44} r={20} fill={C.paper} stroke={C.pipe} strokeWidth={2.5} />
-    <path d="M226 44 V30 M226 44 L238 50" stroke={C.loss} strokeWidth={2.5} />
-    <path d="M226 24 a20 20 0 0 1 18 30" stroke={C.loss} strokeWidth={4} fill="none" />
-    <Label x={254} y={42} tone="loss" size={14}>−3 ч</Label><Label x={254} y={58}>в день</Label>
-    <Label x={226} y={138} anchor="middle">вместо клиентов и продаж</Label>
+    {/* 3 часа — над проблемой */}
+    <circle cx={160} cy={30} r={22} fill={C.paper} stroke={C.loss} strokeWidth={2.5} />
+    <text x={160} y={36} textAnchor="middle" fontFamily={C.mono} fontSize={15} fontWeight={700} fill={C.lossInk}>3 ч</text>
+    <Label x={190} y={34}>в день</Label>
   </Frame>
 );
 
@@ -115,6 +116,7 @@ export const FaultSlow = () => (
     <path d="M90 26 V14 M90 26 L101 32" stroke={C.loss} strokeWidth={2.5} />
     <circle cx={90} cy={26} r={2} fill={C.pipe} />
     <Label x={114} y={30} tone="loss" size={14}>4 ч</Label>
+    <Label x={114} y={46}>ожидание клиента</Label>
     {/* кран, одна капля */}
     <rect x={250} y={80} width={20} height={8} fill={C.pipe} />
     <Drop x={260} y={102} s={0.8} className="drip" />
@@ -123,12 +125,12 @@ export const FaultSlow = () => (
       <path key={i} transform={`translate(${264 + i * 13} 38)`} d="M0 -6 L1.8 -1.9 6 -1.9 2.6 0.8 3.8 5 0 2.5 -3.8 5 -2.6 0.8 -6 -1.9 -1.8 -1.9Z"
         fill={i < 2 ? C.loss : C.paper} stroke={C.loss} strokeWidth={1.2} strokeLinejoin="round" />
     ))}
-    <Label x={232} y={146} tone="loss" anchor="middle">к конкуренту →</Label>
+    <Label x={232} y={146} tone="loss" anchor="middle">ушёл к конкуренту →</Label>
   </Frame>
 );
 
 export const FaultCheckout = () => (
-  <Frame title="Кран перед кассой перекрыт: клиенты уходят в обход к конкуренту">
+  <Frame title="Кран перед кассой перекрыт: на сайте нет формы оплаты, клиенты уходят к конкуренту">
     <Pipe d="M150 100 V40 H320" />
     <Pipe d="M0 100 H190" />
     <Pipe d="M230 100 H262" flow={false} />
@@ -137,8 +139,30 @@ export const FaultCheckout = () => (
     <path d="M210 100 V74 M198 72 H222" stroke={C.loss} strokeWidth={3} />
     <rect x={262} y={80} width={46} height={40} fill={C.paper} stroke={C.pipe} strokeWidth={2} />
     <text x={285} y={106} textAnchor="middle" fontFamily={C.mono} fontSize={16} fill={C.pipe}>₽</text>
-    <Label x={285} y={138} anchor="middle">оплата</Label>
-    <Label x={312} y={24} tone="loss" anchor="end">к конкуренту →</Label>
-    <Label x={60} y={138}>12 шагов до заказа</Label>
+    <Label x={285} y={74} anchor="middle">оплата</Label>
+    <Label x={312} y={24} tone="loss" anchor="end">ушёл к конкуренту →</Label>
+    <Label x={6} y={138}>корзина</Label>
+    <Label x={240} y={138} tone="loss" anchor="middle">нет формы оплаты</Label>
   </Frame>
 );
+
+/** 12 этапов до финальной кнопки; на этапах клиенты отваливаются */
+export const FaultSteps = () => {
+  const xs = Array.from({ length: 12 }, (_, i) => 14 + i * 21);
+  return (
+    <Frame title="Клиент проходит 12 этапов, прежде чем нажмёт кнопку оплаты; на каждом этапе часть клиентов уходит">
+      <Pipe d="M0 70 H262" size={12} />
+      {xs.map((x, i) => (
+        <g key={i}>
+          <circle cx={x} cy={70} r={8} fill={C.paper} stroke={C.pipe} strokeWidth={2} />
+          <text x={x} y={74} textAnchor="middle" fontFamily={C.mono} fontSize={9} fontWeight={700} fill={C.pipe}>{i + 1}</text>
+          {i % 3 === 1 && <Drop x={x} y={92} s={0.5} className="drip" />}
+        </g>
+      ))}
+      <rect x={264} y={56} width={52} height={28} rx={4} fill={C.pipe} />
+      <text x={290} y={74} textAnchor="middle" fontFamily={C.mono} fontSize={10} fontWeight={700} fill={C.paper}>Оплатить</text>
+      <Label x={6} y={36}>12 этапов до кнопки</Label>
+      <Label x={6} y={130} tone="loss">на каждом этапе можно передумать</Label>
+    </Frame>
+  );
+};

@@ -36,7 +36,7 @@ export const nodes: Node[] = [
     good: "Задачи назначены, со сроком и видны всем.", bad: "Задачи теряются в чатах, непонятно, кто за что отвечает." },
   { id: "mail", title: "Рассылки", what: "Рассылки и напоминания",
     good: "Напоминания и повторные предложения уходят сами.", bad: "Клиенту никто не напомнил — и он не пришёл и не вернулся." },
-  { id: "an", title: "Аналитика", what: "Счётчики, отчёты, дашборды",
+  { id: "an", title: "Аналитика", sub: "все данные в одном дашборде", what: "Счётчики, отчёты, дашборды",
     good: "Видно путь от заявки до денег.", bad: "Решения принимаются наугад." },
   { id: "dlv", title: "Доставка", what: "Службы доставки, курьеры, трек-номера",
     good: "Статус доставки виден в заказе, клиент получает трек сам.", bad: "Клиенты пишут «где мой заказ?», менеджер ищет вручную." },
@@ -62,29 +62,29 @@ export const nodes: Node[] = [
   Типы бизнеса. Схема читается слева направо: ресурсы → переработка → продукт/услуга → клиент.
   Правая колонка — сторона клиента: туда приходят каналы (CRM) и там принимается оплата.
   grid — [колонка 0–3, ряд 0–2]; edges — какие системы соединены (только соседние — без пересечений).
+  Аналитика — общая полоса внизу: в неё стекается каждая колонка.
   Порядок согласован владелицей 2026-12-08.
 */
 export type Cell = [number, number];
 export type BizType = { id: string; title: string; examples: string; channels: string[];
   grid: Record<string, Cell>; edges: [string, string][]; pains: string[];
-  /** Куда подключён канал, если не в CRM */
-  links?: Record<string, string> };
+  /** Куда подключены каналы, если не в CRM */
+  hub?: string };
 export const bizTypes: BizType[] = [
   { id: "visits", title: "Визиты", examples: "салоны, детские комнаты", channels: ["site", "ig", "wa", "calls"],
-    grid: { mail: [0, 0], cal: [1, 0], visits: [2, 0], crm: [3, 0], an: [0, 1], payroll: [1, 1], bank: [2, 1], pay: [3, 1] },
-    edges: [["mail", "cal"], ["cal", "visits"], ["visits", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "payroll"], ["payroll", "cal"], ["an", "mail"]],
+    grid: { mail: [3, 0], cal: [1, 1], visits: [2, 1], crm: [3, 1], payroll: [1, 2], bank: [2, 2], pay: [3, 2] },
+    edges: [["mail", "crm"], ["cal", "visits"], ["visits", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "payroll"], ["payroll", "cal"]],
     pains: ["Записи теряются в WhatsApp и Instagram", "Клиенты не приходят без напоминаний", "Зарплату мастерам считают вручную"] },
-  { id: "trade", title: "Торговля", examples: "магазины, маркетплейсы", channels: ["site", "ig", "mp"],
-    links: { mp: "erp" },
-    grid: { buy: [0, 0], stock: [1, 0], dlv: [2, 0], crm: [3, 0], an: [0, 1], acc: [1, 1], bank: [2, 1], pay: [3, 1], payroll: [2, 2], erp: [3, 2] },
-    edges: [["buy", "stock"], ["stock", "dlv"], ["dlv", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "acc"], ["acc", "an"], ["bank", "payroll"], ["pay", "erp"], ["buy", "an"]],
+  { id: "trade", title: "E-com торговля", examples: "интернет-магазины, маркетплейсы", channels: ["site", "ig", "mp"], hub: "dlv",
+    grid: { buy: [1, 0], stock: [2, 0], dlv: [3, 0], acc: [1, 1], erp: [2, 1], pay: [3, 1], payroll: [2, 2], bank: [3, 2] },
+    edges: [["buy", "stock"], ["stock", "dlv"], ["dlv", "pay"], ["stock", "erp"], ["erp", "acc"], ["pay", "bank"], ["bank", "payroll"]],
     pains: ["Чтобы собрать цифры, нужно заглянуть в 5 экранов и свести всё в одну таблицу — нужен один дашборд со всеми источниками", "Остатки на складе и маркетплейсах не сходятся", "Закупки делают «на глаз»"] },
   { id: "saas", title: "SaaS", examples: "онлайн-сервисы и подписки", channels: ["site", "ig", "tg"],
-    grid: { tasks: [1, 0], comms: [2, 0], crm: [3, 0], an: [0, 1], payroll: [1, 1], bank: [2, 1], pay: [3, 1], acc: [2, 2], mail: [3, 2] },
-    edges: [["tasks", "comms"], ["comms", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "payroll"], ["payroll", "tasks"], ["an", "payroll"], ["bank", "acc"], ["pay", "mail"]],
+    grid: { mail: [3, 0], tasks: [1, 1], comms: [2, 1], crm: [3, 1], acc: [0, 2], payroll: [1, 2], bank: [2, 2], pay: [3, 2] },
+    edges: [["mail", "crm"], ["tasks", "comms"], ["comms", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "payroll"], ["payroll", "tasks"], ["acc", "payroll"]],
     pains: ["Заявки с сайта и рекламы не доходят до CRM", "Непонятно, кто из клиентов перестал платить", "Обращения в поддержку теряются в чатах"] },
   { id: "prod", title: "Производство", examples: "цеха, пищевое, мебель", channels: ["site", "wa", "calls"],
-    grid: { buy: [0, 0], stock: [1, 0], prod: [2, 0], dlv: [3, 0], erp: [0, 1], comms: [1, 1], payroll: [2, 1], crm: [3, 1], an: [0, 2], acc: [1, 2], bank: [2, 2], pay: [3, 2] },
-    edges: [["buy", "stock"], ["stock", "prod"], ["prod", "dlv"], ["dlv", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "acc"], ["acc", "an"], ["an", "erp"], ["erp", "buy"], ["bank", "payroll"], ["payroll", "comms"], ["comms", "stock"]],
+    grid: { buy: [0, 0], stock: [1, 0], prod: [2, 0], dlv: [3, 0], erp: [0, 1], comms: [1, 1], payroll: [2, 1], crm: [3, 1], acc: [1, 2], bank: [2, 2], pay: [3, 2] },
+    edges: [["buy", "stock"], ["stock", "prod"], ["prod", "dlv"], ["dlv", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "acc"], ["erp", "buy"], ["bank", "payroll"], ["payroll", "comms"], ["comms", "stock"]],
     pains: ["Заказы, закупки и склад ведут в разных таблицах", "Непонятно, хватит ли сырья под заказ", "Сотрудники согласуют задачи в личных чатах"] },
 ];

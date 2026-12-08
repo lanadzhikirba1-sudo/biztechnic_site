@@ -10,8 +10,10 @@ import { channels, nodes, bizTypes, type Entity } from "@/content/pipes";
   Соединяются только соседние системы, каналы входят в правую колонку сбоку — трубы не пересекаются.
 */
 const W = 440, H = 460, BW = 76, BH = 30, STUB = 68, MOVE = 2000;
-const COLS = [44, 132, 220, 308], ROWS = [140, 230, 320];
+const COLS = [44, 132, 220, 308], ROWS = [120, 205, 290];
 const RIGHT = COLS[3] + BW / 2, LANES = [356, 365];
+/** Аналитика в собранной схеме — полоса во всю ширину под всеми системами */
+const BAR = { left: COLS[0] - BW / 2, y: 385 }, BAR_W = RIGHT - BAR.left;
 
 /** Разобранное состояние: 4×4 с небольшим разбросом */
 const jitter = [[-3, 5], [3, -6], [-2, 7], [3, 5], [-3, -5], [2, -7]];
@@ -64,15 +66,21 @@ export function WiringScheme() {
   const biz = bizTypes[t];
   const placed = phase === "join" || phase === "together";
   const order = Object.keys(biz.grid);
-  const pos = (id: string): [number, number] => (placed && biz.grid[id] ? cellPos(biz.grid[id]) : scattered.get(id)!);
-  const inChain = new Set(order), linked = new Set(biz.channels);
+  const pos = (id: string): [number, number] =>
+    placed && id === "an" ? [BAR.left + BAR_W / 2, BAR.y] : placed && biz.grid[id] ? cellPos(biz.grid[id]) : scattered.get(id)!;
+  const inChain = new Set([...order, "an"]), linked = new Set(biz.channels);
   const edges = phase === "together" ? biz.edges : [];
+  /** Из каждой колонки — труба вниз, в аналитику */
+  const drops = phase === "together" ? COLS.flatMap((x, c) => {
+    const rows = Object.values(biz.grid).filter(([cc]) => cc === c).map(([, r]) => r);
+    return rows.length ? [`M${x} ${ROWS[Math.max(...rows)] + BH / 2} V${BAR.y - BH / 2}`] : [];
+  }) : [];
   const all: Entity[] = [...channels, ...nodes];
   const info = open ? all.find((e) => e.id === open)! : null;
   const dotAt = (e: Entity): [number, number] => {
     const c = channels.find((x) => x.id === e.id);
     if (c) return [W - STUB / 2, c.at];
-    const [x, y] = pos(e.id); return [x + BW / 2 - 5, y - BH / 2];
+    const [x, y] = pos(e.id), w = placed && e.id === "an" ? BAR_W : BW; return [x + w / 2 - 5, y - BH / 2];
   };
   const toggle = (id: string) => setOpen(open === id ? null : id);
   const [ix, iy] = info ? dotAt(info) : [0, 0];
@@ -89,13 +97,14 @@ export function WiringScheme() {
       </p>
       <div className="relative mt-1">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-          aria-label={placed ? `Проводка для типа «${biz.title}»: ${order.map((id) => nodes.find((n) => n.id === id)!.title).join(", ")}.`
+          aria-label={placed ? `Проводка для типа «${biz.title}»: ${[...order, "an"].map((id) => nodes.find((n) => n.id === id)!.title).join(", ")}.`
             : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены.`}>
           {/* Трубы между системами и от каналов */}
           {edges.map(([a, b]) => <g key={t + a + b} className="scheme-in"><Pipe d={edgePath(pos(a), pos(b))} size={9} slow /></g>)}
+          {drops.map((d) => <g key={t + d} className="scheme-in"><Pipe d={d} size={9} slow /></g>)}
           {phase === "together" && (
             <g key={"ch" + t} className="scheme-in">
-              <PipeBundle size={6} paths={channelPaths(biz.channels, (id) => biz.links?.[id] ?? "crm", pos)} />
+              <PipeBundle size={6} paths={channelPaths(biz.channels, () => biz.hub ?? "crm", pos)} />
             </g>
           )}
 
@@ -112,12 +121,13 @@ export function WiringScheme() {
           })}
 
           {nodes.map((n) => {
-            const [x, y] = pos(n.id), dim = placed && !inChain.has(n.id);
+            const [x, y] = pos(n.id), dim = placed && !inChain.has(n.id), w = placed && n.id === "an" ? BAR_W : BW;
             return (
               <g key={n.id} className="wiring-node" style={{ transform: `translate(${x}px, ${y}px)`, opacity: dim ? 0 : 1 }}>
-                <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} fill={C.paper} stroke={C.pipe} strokeWidth={2.5} />
-                <text y={n.sub ? -1 : 4} textAnchor="middle" fontSize={n.title.length > 11 ? 9 : n.sub || n.title.length > 10 ? 10 : 11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
-                {n.sub && <text y={10} textAnchor="middle" fontSize={9} fill={C.ink2}>{n.sub}</text>}
+                <rect x={0} y={-BH / 2} height={BH} fill={C.paper} stroke={C.pipe} strokeWidth={2.5}
+                  style={{ width: w, transform: `translateX(${-w / 2}px)`, transition: "width 2s ease-in-out, transform 2s ease-in-out" }} />
+                <text y={n.sub && (n.id !== "an" || placed) ? -1 : 4} textAnchor="middle" fontSize={n.title.length > 11 ? 9 : n.sub || n.title.length > 10 ? 10 : 11} fontWeight={700} fill="var(--color-pipe)">{n.title}</text>
+                {n.sub && (n.id !== "an" || placed) && <text y={10} textAnchor="middle" fontSize={9} fill={C.ink2}>{n.sub}</text>}
               </g>
             );
           })}
