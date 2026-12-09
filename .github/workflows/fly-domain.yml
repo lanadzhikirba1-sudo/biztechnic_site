@@ -1,0 +1,31 @@
+# Привязка своего домена business-pipe.site к приложению Fly.io.
+# Запуск только вручную: Actions → Fly custom domain → Run workflow.
+# Нужен секрет репозитория FLY_API_TOKEN. Платный выделенный IPv4 не выделяется.
+name: Fly custom domain
+on:
+  workflow_dispatch:
+jobs:
+  domain:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: "${{ secrets.FLY_API_TOKEN }}"
+      APP: business-process-technician
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Добавить сертификаты
+        run: |
+          flyctl certs add business-pipe.site -a "$APP" || true
+          flyctl certs add www.business-pipe.site -a "$APP" || true
+      - name: IP-адреса (IPv6 выделяется бесплатно, если его нет)
+        run: |
+          flyctl ips list -a "$APP"
+          if ! flyctl ips list -a "$APP" --json | grep -q '"v6"'; then
+            echo "IPv6 не найден — выделяем (бесплатно)"
+            flyctl ips allocate-v6 -a "$APP"
+            flyctl ips list -a "$APP"
+          fi
+      - name: Статус сертификатов и нужные DNS-записи
+        run: |
+          flyctl certs show business-pipe.site -a "$APP" || true
+          flyctl certs show www.business-pipe.site -a "$APP" || true
+          flyctl certs list -a "$APP" || true
