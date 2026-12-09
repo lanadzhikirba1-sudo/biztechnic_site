@@ -45,9 +45,7 @@ export default async function ServicePage({ params }: Props) {
   const Icon = serviceIcons[s.icon];
   const n = String(services.indexOf(s) + 1).padStart(2, "0");
   const related = faults.filter((f) => s.faults.includes(f.code));
-  // На странице аудита блок «Примеры» убран по решению владелицы; нумерация секций сдвигается.
-  const showExamples = s.slug !== "diagnostika-protechek";
-  const num = (i: number) => String(showExamples ? i : i - 1).padStart(2, "0");
+  const num = (i: number) => String(i).padStart(2, "0");
 
   return (
     <main>
@@ -96,13 +94,11 @@ export default async function ServicePage({ params }: Props) {
         )}
       </Section>
 
-      {showExamples && (
-        <Section index="02" eyebrow="Примеры" title="Какие процессы чиним" tone="alt">
-          <ul className="flex flex-wrap gap-3">
-            {s.examples.map((e) => <li key={e} className="border-2 border-pipe bg-paper px-4 py-2 font-semibold text-pipe">{e}</li>)}
-          </ul>
-        </Section>
-      )}
+      <Section index="02" eyebrow="Примеры" title="Какие процессы чиним" tone="alt">
+        <ul className="flex flex-wrap gap-3">
+          {s.examples.map((e) => <li key={e} className="border-2 border-pipe bg-paper px-4 py-2 font-semibold text-pipe">{e}</li>)}
+        </ul>
+      </Section>
 
       <Section index={num(3)} eyebrow="Состав работ" title="Что входит в работу">
         <ol className="relative grid gap-6">
