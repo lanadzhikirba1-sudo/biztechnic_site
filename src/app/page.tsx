@@ -58,7 +58,7 @@ export default function Home() {
       </Section>
 
       {/* 5. Услуги */}
-      <Section index="03" eyebrow="Услуги" title="С чем помогу">
+      <Section index="03" eyebrow="Услуги" title="С чем поможем">
         <ServiceGrid />
       </Section>
 
