@@ -66,6 +66,7 @@ export function Booking() {
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [message, setMessage] = useState("");
   const [booked, setBooked] = useState(false);
+  const [meetingUrl, setMeetingUrl] = useState<string | undefined>();
 
   useEffect(() => {
     if (DEMO) { const s = demoSlots(); setSlots(s); setDay(Object.keys(s)[0] ?? ""); return; }
@@ -129,7 +130,7 @@ export function Booking() {
       }
       track("diagnostics_form_submitted", { category: payload.category });
       if (data.booked) track("booking_completed");
-      setBooked(Boolean(data.booked)); setStatus("idle"); go(4);
+      setBooked(Boolean(data.booked)); setMeetingUrl(typeof data.meetingUrl === "string" ? data.meetingUrl : undefined); setStatus("idle"); go(4);
     } catch {
       setStatus("error"); setMessage("Нет соединения. Проверьте интернет и попробуйте ещё раз.");
     }
@@ -286,8 +287,9 @@ export function Booking() {
         <section className="mt-6 border-2 border-pipe bg-mint p-6" role="status">
           <h2 className="text-2xl font-extrabold text-pipe">{name}, вы записаны{slot ? "" : " — заявка получена"}.</h2>
           {slot && <p className="mt-3 text-lg">Диагностика: <b>{fmtFull(slot)}</b> ({tz.replace(/_/g, " ")}).</p>}
+          {meetingUrl && <p className="mt-3 text-lg">Ссылка на встречу: <a className="font-bold text-pipe underline break-all" href={meetingUrl} target="_blank" rel="noopener noreferrer">{meetingUrl}</a></p>}
           <p className="mt-3">
-            {slot && !booked ? "Подтвердим время и пришлём ссылку на созвон" : "Ссылку на созвон пришлём"} в {channel === "Email" ? "письме" : channel}: {contactValue()}.
+            {meetingUrl ? "Её же продублируем" : slot && !booked ? "Подтвердим время и пришлём ссылку на созвон" : "Ссылку на созвон пришлём"} в {channel === "Email" ? "письме" : channel}: {contactValue()}.
           </p>
           {DEMO && <p className="mt-3 font-mono text-xs text-ink-2">Демо-версия: заявка никуда не отправлена.</p>}
         </section>

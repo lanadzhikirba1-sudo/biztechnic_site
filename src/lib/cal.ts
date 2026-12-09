@@ -22,7 +22,10 @@ export async function getSlots(start: string, end: string, timeZone: string): Pr
   return Object.fromEntries(Object.entries(json.data).map(([d, list]) => [d, list.map((s) => s.start)]));
 }
 
-export async function createBooking(b: { start: string; name: string; email: string; timeZone: string; notes?: string; phone?: string }): Promise<boolean> {
+export type BookingResult = { ok: boolean; meetingUrl?: string };
+
+/** Бронь в Cal.com. Ссылку на созвон (Cal Video) берём из ответа: meetingUrl, запасной — location. */
+export async function createBooking(b: { start: string; name: string; email: string; timeZone: string; notes?: string; phone?: string }): Promise<BookingResult> {
   const res = await fetch(`${API}/bookings`, {
     method: "POST", headers: headers("2024-08-13"), signal: AbortSignal.timeout(10000),
     body: JSON.stringify({
@@ -31,5 +34,8 @@ export async function createBooking(b: { start: string; name: string; email: str
       bookingFieldsResponses: b.notes ? { notes: b.notes } : undefined,
     }),
   }).catch(() => null);
-  return Boolean(res?.ok);
+  if (!res?.ok) return { ok: false };
+  const json = (await res.json().catch(() => null)) as { data?: { meetingUrl?: string; location?: string } } | null;
+  const url = [json?.data?.meetingUrl, json?.data?.location].find((u) => typeof u === "string" && /^https?:\/\//.test(u));
+  return { ok: true, meetingUrl: url };
 }
