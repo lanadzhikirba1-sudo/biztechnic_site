@@ -1,11 +1,11 @@
 # Fly.io. Деплой — только после согласования с владельцем.
 # Секреты (НЕ здесь, а командой или в панели Fly → Secrets):
 #   fly secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
-app = "business-process-technician"   # адрес: https://business-process-technician.fly.dev
+app = "business-process-technician"   # адрес: https://business-pipe.site (запасной: business-process-technician.fly.dev)
 primary_region = "ams"            # Амстердам: близко и к РФ, и к Европе
 
 [build.args]
-  NEXT_PUBLIC_SITE_URL = "https://business-process-technician.fly.dev"   # заменить на домен
+  NEXT_PUBLIC_SITE_URL = "https://business-pipe.site"
   NEXT_PUBLIC_CALCOM_LINK = "lana-dzhikirba-nzorvl/30-min-diagnostic-meeting"
   NEXT_PUBLIC_YM_ID = ""          # номер счётчика Яндекс Метрики
 
