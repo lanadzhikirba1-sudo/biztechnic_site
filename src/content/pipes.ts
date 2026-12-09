@@ -1,5 +1,5 @@
 /*
-  Проводка бизнеса: трубы-каналы (справа, со стороны клиента) и узлы-системы.
+  Схема бизнеса: трубы-каналы (справа, со стороны клиента) и узлы-системы.
   Тексты «как должно быть / что может быть не так» согласованы 2026-12-07;
   добавленные позже (задачи, рассылки, бухгалтерия, маркетплейсы) — согласованы 2026-12-07;
   визиты, расчёт зарплат, склад, закупки, производство, банк — черновик 2026-12-08;
@@ -74,14 +74,14 @@ export type Edge = [string, string] | [string, string, number];
 export type BizType = { id: string; title: string; examples: string;
   grid: Record<string, Cell>; bars: Record<string, number>; edges: Edge[]; channels: Record<string, string>; pains: string[] };
 export const bizTypes: BizType[] = [
-  { id: "visits", title: "Визиты", examples: "салоны, детские комнаты",
+  { id: "visits", title: "Услуги с визитом к мастеру", examples: "салоны, детские игровые",
     grid: { mail: [3, 0], cal: [1, 1], visits: [2, 1], crm: [3, 1], payroll: [1, 2], bank: [2, 2], pay: [3, 2] },
     bars: { an: 3 },
     edges: [["mail", "crm"], ["cal", "visits"], ["visits", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "payroll"], ["payroll", "cal"],
       ["payroll", "an"], ["bank", "an"], ["pay", "an"]],
     channels: { site: "crm", ig: "crm", wa: "crm", calls: "crm" },
     pains: ["Записи теряются в WhatsApp и Instagram", "Клиенты не приходят без напоминаний", "Зарплату мастерам считают вручную"] },
-  { id: "trade", title: "E-com торговля", examples: "интернет-магазины, маркетплейсы",
+  { id: "trade", title: "E-com торговля", examples: "интернет-магазины, маркетплейсы, магазины в соцсетях",
     grid: { buy: [0, 0], stock: [1, 0], dlv: [2, 0], market: [3, 0], client: [4, 0], acc: [0, 2], bank: [2, 2], pay: [3, 2], payroll: [2, 3] },
     bars: { erp: 1, an: 4 },
     edges: [["buy", "stock"], ["stock", "dlv"], ["dlv", "market"], ["market", "client"], ["dlv", "client"],
@@ -96,7 +96,7 @@ export const bizTypes: BizType[] = [
       ["acc", "an"], ["payroll", "an"], ["bank", "an"], ["pay", "an"]],
     channels: { site: "product", ig: "product", tg: "product" },
     pains: ["Заявки с сайта и рекламы не доходят до CRM", "Непонятно, кто из клиентов перестал платить", "Обращения в поддержку теряются в чатах"] },
-  { id: "prod", title: "Производство", examples: "цеха, пищевое, мебель",
+  { id: "prod", title: "Производство", examples: "цеха, пекарни, производство",
     grid: { buy: [0, 0], stock: [1, 0], prod: [2, 0], dlv: [3, 0], payroll: [2, 1], crm: [3, 1], acc: [1, 2], bank: [2, 2], pay: [3, 2] },
     bars: { erp: 3, an: 4 },
     edges: [["buy", "stock"], ["stock", "prod"], ["prod", "dlv"], ["dlv", "crm"], ["crm", "pay"], ["pay", "bank"], ["bank", "acc"], ["bank", "payroll"],

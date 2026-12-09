@@ -110,7 +110,7 @@ export function WiringScheme() {
   return (
     <figure className="relative border-2 border-pipe bg-paper p-3 sm:p-5">
       <figcaption className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px] uppercase tracking-widest text-ink-2">
-        <span>Проводка бизнеса</span>
+        <span>Схема бизнеса</span>
         <span className="flex items-center gap-3">
           <span className={placed ? "text-data-ink" : "text-loss-ink"}>{state}</span>
           <button type="button" onClick={() => setPaused((v) => !v)} aria-pressed={paused}
@@ -123,11 +123,11 @@ export function WiringScheme() {
         </span>
       </figcaption>
       <p className="mt-3 text-xl font-extrabold leading-tight tracking-tight text-pipe">
-        {placed ? <>Проводка: {biz.title.toLowerCase()} <span className="text-base font-semibold text-ink-2">· {biz.examples}</span></> : "Соединены ли ваши трубы?"}
+        {placed ? <>{biz.title} <span className="text-base font-semibold text-ink-2">· {biz.examples}</span></> : "Соединены ли ваши трубы?"}
       </p>
       <div className="relative mt-1">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-          aria-label={placed ? `Проводка для типа «${biz.title}»: ${order.map((id) => nodes.find((n) => n.id === id)!.title).join(", ")}.`
+          aria-label={placed ? `Схема для типа «${biz.title}»: ${order.map((id) => nodes.find((n) => n.id === id)!.title).join(", ")}.`
             : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены.`}>
           {/* Трубы между системами и от каналов */}
           {edges.map((e) => <g key={t + e.join("-")} className="scheme-in"><Pipe d={L.edge(e)} size={9} slow /></g>)}
@@ -194,7 +194,7 @@ export function WiringScheme() {
           {biz.pains.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-loss" />{p}</li>)}
         </ul>
       </div>
-      <p className="mt-3 text-sm text-ink-2">У каждого бизнеса своя проводка — под свои процессы. Схемы — примеры, а не готовые решения.</p>
+      <p className="mt-3 text-sm text-ink-2">У каждого бизнеса своя схема — под свои процессы. Схемы — примеры, а не готовые решения.</p>
       <div className="mt-3 flex gap-1.5" aria-hidden>
         {bizTypes.map((b, k) => <span key={b.id} className={`h-1.5 flex-1 ${placed && k === t ? "bg-pipe" : "bg-line"}`} />)}
       </div>
