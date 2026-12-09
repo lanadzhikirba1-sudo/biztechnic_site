@@ -58,10 +58,7 @@ export function LostLeadsCalc() {
         ) : (
           <p className="mt-5 text-loss-ink" role="alert">Проверьте поля с ошибками — расчёт появится автоматически.</p>
         )}
-        <p className="mt-6 border-t border-line pt-4 text-sm text-ink-2">
-          Модельный расчёт, а не подтверждённые потери и не прибыль. Допущение: потерянные заявки купили бы так же часто, как обработанные. Не учтены сезонность и стоимость привлечения.
-        </p>
-        <div className="mt-5 border-t-2 border-pipe pt-5">
+        <div className="mt-6 border-t-2 border-pipe pt-5">
           <p className="font-semibold text-pipe">Не знаете, сколько клиентов теряет ваш бизнес? Разберём процесс обработки заявок.</p>
           <ButtonLink href="/diagnostics" className="mt-4 w-full sm:w-auto">Проверить, где теряются деньги</ButtonLink>
         </div>
