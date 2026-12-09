@@ -5,7 +5,8 @@ import { channels, nodes, bizTypes, type BizType, type Edge, type Entity } from 
 
 /*
   Первый экран: системы бизнеса и трубы-каналы заявок справа (сторона клиента).
-  Цикл: разобрано → за 2 с системы и каналы встают на места проводки конкретного типа бизнеса → держится → за 2 с разбирается → следующий тип.
+  Цикл без остановки: разобрано → схема типа 1 → типа 2 → … → снова разобрано; переход между состояниями — 2 с.
+  Кнопка «Пауза» останавливает схему на текущем состоянии; также она стоит, пока открыта подсказка.
   Раскладка каждого типа — с доски Miro владелицы: поток слева направо, полосы (учётная система, аналитика) собирают данные.
 */
 const W = 448, H = 400, BW = 72, BH = 30, STUB = 68, MOVE = 2000;
@@ -67,29 +68,34 @@ function layout(biz: BizType) {
   return { at, isBar, edge, chanY, chanPaths };
 }
 
-type Phase = "apart" | "join" | "together" | "split";
-const next: Record<Phase, [Phase, number]> = { apart: ["join", 1500], join: ["together", MOVE], together: ["split", 3500], split: ["apart", MOVE] };
+/** Сколько держится каждое состояние: разобранное короче, собранная схема — дольше */
+const HOLD_APART = 1500, HOLD_TYPE = 3500;
 
 export function WiringScheme() {
-  const [t, setT] = useState(0);
-  const [phase, setPhase] = useState<Phase>("apart");
+  // шаг 0 — разобрано, шаги 1…N — собранные схемы типов; после последнего — снова разобрано
+  const [step, setStep] = useState(0);
+  const [moving, setMoving] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
-    if (open) return; // пауза, пока открыта подсказка
-    const [to, ms] = next[phase];
-    const id = setTimeout(() => { setPhase(to); if (to === "apart") setT((v) => (v + 1) % bizTypes.length); }, ms);
+    if (open || paused) return; // стоп: открыта подсказка или нажата пауза
+    const ms = moving ? MOVE : step === 0 ? HOLD_APART : HOLD_TYPE;
+    const id = setTimeout(() => {
+      if (moving) setMoving(false);
+      else { setStep((v) => (v + 1) % (bizTypes.length + 1)); setMoving(true); }
+    }, ms);
     return () => clearTimeout(id);
-  }, [phase, open]);
+  }, [step, moving, open, paused]);
 
-  const biz = bizTypes[t];
-  const placed = phase === "join" || phase === "together";
+  const t = Math.max(step - 1, 0), biz = bizTypes[t];
+  const placed = step > 0, together = placed && !moving;
   const L = layout(biz);
   const order = [...Object.keys(biz.grid), ...Object.keys(biz.bars)];
   const inChain = new Set(order), linked = new Set(Object.keys(biz.channels));
   const pos = (id: string): P => (placed && inChain.has(id) ? L.at(id) : scattered.get(id)!);
   const width = (id: string) => (placed && L.isBar(id) ? BAR_W : BW);
   const chanAt = (id: string) => (placed && L.chanY.has(id) ? L.chanY.get(id)! : channels.find((c) => c.id === id)!.at);
-  const edges = phase === "together" ? biz.edges : [];
+  const edges = together ? biz.edges : [];
   const all: Entity[] = [...channels, ...nodes];
   const info = open ? all.find((e) => e.id === open)! : null;
   const dotAt = (e: Entity): [number, number] => {
@@ -99,13 +105,22 @@ export function WiringScheme() {
   };
   const toggle = (id: string) => setOpen(open === id ? null : id);
   const [ix, iy] = info ? dotAt(info) : [0, 0];
-  const state = phase === "apart" ? "Не соединено" : phase === "split" ? "Разбираем" : `${biz.title}`;
+  const state = !placed ? (moving ? "Разбираем" : "Не соединено") : moving ? "Собираем" : biz.title;
 
   return (
     <figure className="relative border-2 border-pipe bg-paper p-3 sm:p-5">
       <figcaption className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px] uppercase tracking-widest text-ink-2">
         <span>Проводка бизнеса</span>
-        <span className={placed ? "text-data-ink" : "text-loss-ink"}>{state}</span>
+        <span className="flex items-center gap-3">
+          <span className={placed ? "text-data-ink" : "text-loss-ink"}>{state}</span>
+          <button type="button" onClick={() => setPaused((v) => !v)} aria-pressed={paused}
+            className="inline-flex min-h-8 items-center gap-1.5 border border-pipe px-2 font-mono text-[11px] uppercase tracking-widest text-pipe hover:bg-pipe hover:text-paper">
+            <svg aria-hidden viewBox="0 0 10 10" className="h-2.5 w-2.5 fill-current">
+              {paused ? <path d="M1 0 L9 5 L1 10Z" /> : <path d="M1 0 H4 V10 H1Z M6 0 H9 V10 H6Z" />}
+            </svg>
+            {paused ? "Дальше" : "Пауза"}
+          </button>
+        </span>
       </figcaption>
       <p className="mt-3 text-xl font-extrabold leading-tight tracking-tight text-pipe">
         {placed ? <>Проводка: {biz.title.toLowerCase()} <span className="text-base font-semibold text-ink-2">· {biz.examples}</span></> : "Соединены ли ваши трубы?"}
@@ -116,12 +131,12 @@ export function WiringScheme() {
             : `Каналы ${channels.map((c) => c.title).join(", ")} и системы ${nodes.map((n) => n.title).join(", ")} не соединены.`}>
           {/* Трубы между системами и от каналов */}
           {edges.map((e) => <g key={t + e.join("-")} className="scheme-in"><Pipe d={L.edge(e)} size={9} slow /></g>)}
-          {phase === "together" && (
+          {together && (
             <g key={"ch" + t} className="scheme-in"><PipeBundle size={6} paths={L.chanPaths} /></g>
           )}
 
           {channels.map((c) => {
-            const on = phase === "together" && linked.has(c.id), hide = placed && !linked.has(c.id);
+            const on = together && linked.has(c.id), hide = placed && !linked.has(c.id);
             return (
               <g key={c.id} className="wiring-node" style={{ transform: `translateY(${chanAt(c.id)}px)`, opacity: hide ? 0 : 1 }}>
                 <Pipe d={`M${W} 0 H${W - STUB}`} size={11} flow={on} />
@@ -181,7 +196,7 @@ export function WiringScheme() {
       </div>
       <p className="mt-3 text-sm text-ink-2">У каждого бизнеса своя проводка — под свои процессы. Схемы — примеры, а не готовые решения.</p>
       <div className="mt-3 flex gap-1.5" aria-hidden>
-        {bizTypes.map((b, k) => <span key={b.id} className={`h-1.5 flex-1 ${k === t ? "bg-pipe" : "bg-line"}`} />)}
+        {bizTypes.map((b, k) => <span key={b.id} className={`h-1.5 flex-1 ${placed && k === t ? "bg-pipe" : "bg-line"}`} />)}
       </div>
     </figure>
   );
