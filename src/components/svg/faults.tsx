@@ -146,23 +146,22 @@ export const FaultCheckout = () => (
   </Frame>
 );
 
-/** 12 этапов до финальной кнопки; на этапах клиенты отваливаются */
+/** Много шагов до финальной кнопки; на шагах клиенты отваливаются */
 export const FaultSteps = () => {
   const xs = Array.from({ length: 12 }, (_, i) => 14 + i * 21);
   return (
-    <Frame title="Клиент проходит 12 этапов, прежде чем нажмёт кнопку оплаты; на каждом этапе часть клиентов уходит">
+    <Frame title="Клиент проходит много шагов, прежде чем нажмёт кнопку оплаты; на каждом шаге часть клиентов уходит">
       <Pipe d="M0 70 H262" size={12} />
       {xs.map((x, i) => (
         <g key={i}>
           <circle cx={x} cy={70} r={8} fill={C.paper} stroke={C.pipe} strokeWidth={2} />
-          <text x={x} y={74} textAnchor="middle" fontFamily={C.mono} fontSize={9} fontWeight={700} fill={C.pipe}>{i + 1}</text>
           {i % 3 === 1 && <Drop x={x} y={92} s={0.5} className="drip" />}
         </g>
       ))}
       <rect x={264} y={56} width={52} height={28} rx={4} fill={C.pipe} />
       <text x={290} y={74} textAnchor="middle" fontFamily={C.mono} fontSize={10} fontWeight={700} fill={C.paper}>Оплатить</text>
-      <Label x={6} y={36}>12 этапов до кнопки</Label>
-      <Label x={6} y={130} tone="loss">на каждом этапе можно передумать</Label>
+      <Label x={6} y={36}>много шагов до кнопки</Label>
+      <Label x={6} y={130} tone="loss">на каждом шаге можно передумать</Label>
     </Frame>
   );
 };
