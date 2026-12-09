@@ -61,10 +61,7 @@ export function ManualWorkCalc() {
         ) : (
           <p className="mt-5 text-loss-ink" role="alert">Проверьте поля с ошибками — расчёт появится автоматически.</p>
         )}
-        <p className="mt-6 border-t border-line pt-4 text-sm text-ink-2">
-          Это оценка, а не гарантированная экономия. Высвобожденное время превращается в деньги, только если его используют на другие задачи или сокращают затраты.
-        </p>
-        <div className="mt-5 border-t-2 border-pipe pt-5">
+        <div className="mt-6 border-t-2 border-pipe pt-5">
           <p className="font-semibold text-pipe">Хотите понять, какие из этих операций действительно можно автоматизировать? Обсудим ваш процесс.</p>
           <ButtonLink href="/diagnostics" className="mt-4 w-full sm:w-auto">Обсудить автоматизацию</ButtonLink>
         </div>
