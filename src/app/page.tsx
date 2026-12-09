@@ -113,7 +113,7 @@ export default function Home() {
             <p className="text-xl font-bold text-paper">30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения.</p>
             <p className="mt-6 font-mono text-xs uppercase tracking-widest text-mint">На первом созвоне</p>
             <ol className="mt-4 grid gap-3">
-              {["Разберём один из ваших бизнес-процессов.", "Сформулируем гипотезы о причинах потерь.", "Определим возможные варианты решения.", "Обсудим целесообразность автоматизации."].map((t, i) => (
+              {["Обсудим, какие бизнес-процессы есть в вашем бизнесе.", "Выясним, как они сейчас устроены и где больше всего проблем.", "Сформулируем гипотезы о причинах проблем.", "Обсудим, что и как можно исправить."].map((t, i) => (
                 <li key={t} className="flex gap-4 border-b border-pipe-2 pb-3 text-lg text-paper">
                   <span className="font-mono text-mint">{String(i + 1).padStart(2, "0")}</span>{t}
                 </li>

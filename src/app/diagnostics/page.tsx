@@ -19,7 +19,7 @@ export default function DiagnosticsPage() {
           <aside className="h-fit border border-line bg-paper-2 p-6">
             <p className="font-mono text-xs uppercase tracking-widest text-ink-2">На первом созвоне · 30 минут</p>
             <ol className="mt-4 grid gap-3">
-              {["Разберём один из ваших бизнес-процессов.", "Сформулируем гипотезы о причинах потерь.", "Определим возможные варианты решения.", "Обсудим целесообразность автоматизации."].map((t, i) => (
+              {["Обсудим, какие бизнес-процессы есть в вашем бизнесе.", "Выясним, как они сейчас устроены и где больше всего проблем.", "Сформулируем гипотезы о причинах проблем.", "Обсудим, что и как можно исправить."].map((t, i) => (
                 <li key={t} className="flex gap-3"><span className="font-mono text-pipe">{String(i + 1).padStart(2, "0")}</span>{t}</li>
               ))}
             </ol>
