@@ -143,10 +143,10 @@ export function Booking() {
         <section className="mt-6" aria-labelledby={id("h1")}>
           <h2 id={id("h1")} className="text-2xl font-extrabold text-pipe">Выберите дату и время</h2>
           <p className="mt-1 text-sm text-ink-2">30 минут, онлайн. Время показано в вашем часовом поясе: {tz.replace(/_/g, " ")}.</p>
-          {!slots && !slotsError && <p className="mt-6 font-mono text-sm text-ink-2" role="status">Загружаю свободное время…</p>}
+          {!slots && !slotsError && <p className="mt-6 font-mono text-sm text-ink-2" role="status">Загружаем свободное время…</p>}
           {slotsError && (
             <div className="mt-6 border-2 border-loss bg-paper-2 p-4">
-              <p>Не получилось загрузить календарь. Оставьте контакт — предложу удобное время сам.</p>
+              <p>Не получилось загрузить календарь. Оставьте контакт — предложим удобное время сами.</p>
               <Button className="mt-4" onClick={() => { setSlot(""); go(2); }}>Дальше без выбора времени</Button>
             </div>
           )}
@@ -277,7 +277,7 @@ export function Booking() {
           {status === "error" && <p className="border-2 border-loss bg-paper p-3 text-loss-ink" role="alert">{message}</p>}
           <div className="flex flex-wrap gap-3">
             <Button variant="secondary" onClick={() => go(2)}>Назад</Button>
-            <Button type="submit" disabled={status === "sending"}>{status === "sending" ? "Записываю…" : "Записаться на диагностику"}</Button>
+            <Button type="submit" disabled={status === "sending"}>{status === "sending" ? "Записываем…" : "Записаться на диагностику"}</Button>
           </div>
         </form>
       )}
@@ -287,7 +287,7 @@ export function Booking() {
           <h2 className="text-2xl font-extrabold text-pipe">{name}, вы записаны{slot ? "" : " — заявка получена"}.</h2>
           {slot && <p className="mt-3 text-lg">Диагностика: <b>{fmtFull(slot)}</b> ({tz.replace(/_/g, " ")}).</p>}
           <p className="mt-3">
-            {slot && !booked ? "Подтвержу время и пришлю ссылку на созвон" : "Ссылку на созвон пришлю"} в {channel === "Email" ? "письме" : channel}: {contactValue()}.
+            {slot && !booked ? "Подтвердим время и пришлём ссылку на созвон" : "Ссылку на созвон пришлём"} в {channel === "Email" ? "письме" : channel}: {contactValue()}.
           </p>
           {DEMO && <p className="mt-3 font-mono text-xs text-ink-2">Демо-версия: заявка никуда не отправлена.</p>}
         </section>
