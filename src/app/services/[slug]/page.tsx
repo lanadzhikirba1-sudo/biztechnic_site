@@ -45,6 +45,9 @@ export default async function ServicePage({ params }: Props) {
   const Icon = serviceIcons[s.icon];
   const n = String(services.indexOf(s) + 1).padStart(2, "0");
   const related = faults.filter((f) => s.faults.includes(f.code));
+  // На странице аудита блок «Примеры» убран по решению владелицы; нумерация секций сдвигается.
+  const showExamples = s.slug !== "diagnostika-protechek";
+  const num = (i: number) => String(showExamples ? i : i - 1).padStart(2, "0");
 
   return (
     <main>
@@ -93,13 +96,15 @@ export default async function ServicePage({ params }: Props) {
         )}
       </Section>
 
-      <Section index="02" eyebrow="Примеры" title="Какие процессы чиним" tone="alt">
-        <ul className="flex flex-wrap gap-3">
-          {s.examples.map((e) => <li key={e} className="border-2 border-pipe bg-paper px-4 py-2 font-semibold text-pipe">{e}</li>)}
-        </ul>
-      </Section>
+      {showExamples && (
+        <Section index="02" eyebrow="Примеры" title="Какие процессы чиним" tone="alt">
+          <ul className="flex flex-wrap gap-3">
+            {s.examples.map((e) => <li key={e} className="border-2 border-pipe bg-paper px-4 py-2 font-semibold text-pipe">{e}</li>)}
+          </ul>
+        </Section>
+      )}
 
-      <Section index="03" eyebrow="Состав работ" title="Что входит в работу">
+      <Section index={num(3)} eyebrow="Состав работ" title="Что входит в работу">
         <ol className="relative grid gap-6">
           <span aria-hidden className="absolute bottom-4 left-[19px] top-4 w-2 bg-pipe" />
           {s.deliverables.map((d, i) => (
@@ -111,7 +116,7 @@ export default async function ServicePage({ params }: Props) {
         </ol>
       </Section>
 
-      <Section index="04" eyebrow="Результат" title="Что получает бизнес" tone="blueprint">
+      <Section index={num(4)} eyebrow="Результат" title="Что получает бизнес" tone="blueprint">
         <div className="grid gap-6 md:grid-cols-2">
           <div className="border border-line bg-paper p-6">
             <h3 className="font-mono text-xs uppercase tracking-widest text-ink-2">Результат</h3>
@@ -130,7 +135,7 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </Section>
 
-      <Section index="05" eyebrow="Вопросы" title="Частые вопросы">
+      <Section index={num(5)} eyebrow="Вопросы" title="Частые вопросы">
         <div className="grid max-w-3xl gap-3">
           {s.faq.map((f) => (
             <details key={f.q} className="group border border-line bg-paper open:border-pipe">
