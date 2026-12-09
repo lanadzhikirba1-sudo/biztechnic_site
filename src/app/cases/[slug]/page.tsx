@@ -16,7 +16,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   if (!c) notFound();
   const sections = c.sections.map((s) => ({ id: s.id, title: s.title, body: s.text.length > 1 && s.id !== "measurement" && s.id !== "solution"
     ? <ul>{s.text.map((t) => <li key={t}>{t}</li>)}</ul> : <>{s.text.map((t) => <p key={t}>{t}</p>)}</> }));
-  if (c.price) sections.push({ id: "price", title: "Стоимость", body: <p>{c.price}. Точная цена зависит от задачи — называю её после диагностики.</p> });
+  if (c.price) sections.push({ id: "price", title: "Стоимость", body: <p>{c.price}. Точная цена зависит от задачи — называем её после диагностики.</p> });
   if (c.links?.length) sections.push({ id: "links", title: "Ссылки", body: <ul>{c.links.map((l) => <li key={l.href}><a href={l.href} className="text-data-ink underline" target="_blank" rel="noopener">{l.label}</a></li>)}</ul> });
   return (
     <ArticleLayout kind="case" no={c.no} slug={c.slug} category={`${c.client} · ${c.industry} · ${c.year}`} title={c.title} lead={c.lead} sections={sections}

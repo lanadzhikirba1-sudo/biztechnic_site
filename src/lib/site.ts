@@ -13,7 +13,7 @@ export const site = {
     { href: "/services", label: "Услуги" },
     { href: "/cases", label: "Кейсы" },
     { href: "/tools", label: "Инструменты" },
-    { href: "/about", label: "Обо мне" },
+    { href: "/about", label: "О нас" },
   ],
   cta: { href: "/diagnostics", label: "Вызвать бизнес-техника", full: "Вызвать бизнес-техника на диагностику" },
   /** Реквизиты ИП. Пустое поле = не подтверждено владельцем (страницы показывают «уточняется»). */

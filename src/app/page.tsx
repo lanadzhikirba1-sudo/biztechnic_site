@@ -33,7 +33,7 @@ export default function Home() {
               Время, клиенты, информация — и как итог деньги. Иногда бизнес годами теряет ресурсы просто потому, что никогда не подкручивал свои процессы.
             </p>
             <p className="mt-4 max-w-xl text-lg text-ink-2">
-              Нахожу, где бизнес теряет ресурсы, ремонтирую процессы, соединяю системы и автоматизирую рутину.
+              Находим, где бизнес теряет ресурсы, ремонтируем процессы, соединяем системы и автоматизируем рутину.
             </p>
             {/* На телефоне главная кнопка — справа, под большим пальцем; пояснение — сразу под ней */}
             <div className="mt-8 flex flex-col items-end gap-2 sm:items-start">
@@ -58,7 +58,7 @@ export default function Home() {
       </Section>
 
       {/* 5. Услуги */}
-      <Section index="03" eyebrow="Услуги" title="С чем помогу">
+      <Section index="03" eyebrow="Услуги" title="С чем поможем">
         <ServiceGrid />
       </Section>
 
@@ -90,10 +90,10 @@ export default function Home() {
           </figure>
           <div className="max-w-2xl text-lg">
             <p>Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG: Т-Банк · Инвестиции, PwC, SBDA Group.</p>
-            <p className="mt-4 text-ink-2">Умею разбираться в сложных системах, находить первопричины проблем, проектировать решения и переводить потребности бизнеса на язык технологий.</p>
-            <p className="mt-6 border-l-4 border-loss pl-5 text-2xl font-bold leading-snug text-pipe">Не начинаю с выбора AI-инструмента. Начинаю с понимания задачи.</p>
+            <p className="mt-4 text-ink-2">Умеем разбираться в сложных системах, находить первопричины проблем, проектировать решения и переводить потребности бизнеса на язык технологий.</p>
+            <p className="mt-6 border-l-4 border-loss pl-5 text-2xl font-bold leading-snug text-pipe">Не начинаем с выбора AI-инструмента. Начинаем с понимания задачи.</p>
             <div className="mt-8">
-              <ButtonLink href="/about" variant="secondary">Подробнее обо мне</ButtonLink>
+              <ButtonLink href="/about" variant="secondary">Подробнее о нас</ButtonLink>
             </div>
           </div>
         </div>

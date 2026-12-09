@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <main>
-      <PageHero crumbs={[{ href: "/services", label: "Услуги" }]} eyebrow="Услуги" title="С чем помогу"
+      <PageHero crumbs={[{ href: "/services", label: "Услуги" }]} eyebrow="Услуги" title="С чем поможем"
         lead="Если проблему можно решить изменением процесса, не будем продавать автоматизацию. Если достаточно автоматизации, не будем продавать AI." />
       <Section>
         <ServiceGrid />

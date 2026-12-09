@@ -64,7 +64,7 @@ export default async function ServicePage({ params }: Props) {
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <ButtonLink href="/diagnostics">Разобрать мой бизнес-процесс</ButtonLink>
         </div>
-        <p className="mt-4 font-mono text-sm text-ink-2">{s.price ? `Стоимость: ${s.price}. Точную цену называю после диагностики.` : "Стоимость называю после бесплатной диагностики."}</p>
+        <p className="mt-4 font-mono text-sm text-ink-2">{s.price ? `Стоимость: ${s.price}. Точную цену называем после диагностики.` : "Стоимость называем после бесплатной диагностики."}</p>
       </PageHero>
 
       <Section index="01" eyebrow="Когда нужна" title="Какие проблемы решает">

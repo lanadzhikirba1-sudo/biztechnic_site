@@ -5,7 +5,7 @@ import { ArticleLayout } from "@/components/article/ArticleLayout";
 export const metadata: Metadata = { title: "Шаблон кейса", robots: { index: false, follow: false } };
 
 const parts: [string, string, string][] = [
-  ["context", "Контекст", "Компания (или отрасль, если имя нельзя называть), масштаб, моя роль в проекте."],
+  ["context", "Контекст", "Компания (или отрасль, если имя нельзя называть), масштаб, наша роль в проекте."],
   ["problem", "Проблема", "Что не работало и как это проявлялось в цифрах."],
   ["limits", "Ограничения", "Сроки, бюджет, legacy-системы, регуляторика."],
   ["as-is", "Как было (AS-IS)", "Схема процесса с отмеченными протечками."],
