@@ -3,6 +3,7 @@ import { PageHero } from "@/components/PageHero";
 import { CtaBand } from "@/components/CtaBand";
 import { Readout } from "@/components/ui/Readout";
 import { site } from "@/lib/site";
+import { TrustList } from "@/components/TrustBlock";
 
 export const metadata: Metadata = {
   title: "Лана Джикирба — бизнес-аналитик и продуктовый инженер",
@@ -55,6 +56,7 @@ export default function AboutPage() {
         <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
           <li><a className="text-data-ink underline" href={`mailto:${o.email}`}>{o.email}</a></li>
           <li><a className="text-data-ink underline" href={`https://t.me/${o.telegram}`} target="_blank" rel="noopener">Telegram @{o.telegram}</a></li>
+          <li><a className="text-data-ink underline" href={`https://wa.me/${o.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a className="text-data-ink underline" href={`tel:${o.phone.replace(/[^\d+]/g, "")}`}>{o.phone}</a></li>
         </ul>
       </PageHero>
@@ -113,6 +115,12 @@ export default function AboutPage() {
               <p className="mt-3 text-ink-2">{d}</p>
             </div>
           ))}
+        </div>
+      </section>
+      <section className="bg-paper py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-3xl font-extrabold tracking-tight text-pipe">Как работаю, чтобы вы не рисковали</h2>
+          <div className="mt-8"><TrustList /></div>
         </div>
       </section>
       <CtaBand title="Не уверены, нужен ли AI?" text="Начнём с задачи, а не с технологии. 30 минут бесплатной диагностики." />

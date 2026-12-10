@@ -10,6 +10,9 @@ import { ManualWorkCalc } from "@/components/calc/ManualWorkCalc";
 import { ServiceGrid } from "@/components/ServiceGrid";
 import { publishedCases } from "@/content/cases";
 import { site } from "@/lib/site";
+import { MessengerLinks } from "@/components/Messengers";
+import { SalonPains, SalonCaseNote } from "@/components/SalonBlock";
+import { TrustList } from "@/components/TrustBlock";
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} — бизнес-анализ, автоматизация и AI` },
@@ -39,12 +42,20 @@ export default function Home() {
             <div className="mt-8 flex flex-col items-end gap-2 sm:items-start">
               <ButtonLink href="/diagnostics">Вызвать бизнес-техника на диагностику</ButtonLink>
               <p className="max-w-sm text-right font-mono text-sm text-ink-2 sm:text-left">30 минут бесплатной диагностики. Обсудим ваши процессы и возможные точки улучшения.</p>
-              <ButtonLink href="#gde-techet" variant="secondary" className="mt-3">Посмотреть типичные протечки</ButtonLink>
+              <MessengerLinks className="mt-3 items-end sm:items-start [&>p]:text-right sm:[&>p]:text-left" />
+              <ButtonLink href="#gde-techet" variant="ghost" className="mt-1">Посмотреть типичные протечки</ButtonLink>
             </div>
           </div>
           <WiringScheme />
         </div>
       </section>
+
+      {/* 1а. Отраслевой вход: клиент приходит к мастеру */}
+      <Section eyebrow="Салоны · студии · детские игровые" title="Клиент приходит к мастеру? Обычно течёт здесь" tone="alt">
+        <SalonPains />
+        <SalonCaseNote />
+        <div className="mt-6"><ButtonLink href="/services/dlya-salonov" variant="secondary">Подробнее для салонов и студий</ButtonLink></div>
+      </Section>
 
       {/* 2. Что у вас сломалось? */}
       <Section id="gde-techet" index="01" eyebrow="Неисправности" title="Проверьте, где у вас течёт">
@@ -99,6 +110,11 @@ export default function Home() {
         </div>
       </Section>
 
+      {/* 8а. Снятие риска */}
+      <Section eyebrow="Без риска" title="Как работаю, чтобы вы не рисковали">
+        <TrustList />
+      </Section>
+
       {/* 9. Финальный CTA */}
       <Section tone="dark" eyebrow="Диагностика" className="[&_p:first-child]:text-mint">
         <div className="grid gap-10 lg:grid-cols-2">
@@ -122,6 +138,7 @@ export default function Home() {
             <a href="/diagnostics" className="mt-8 inline-flex min-h-12 items-center justify-center bg-paper px-6 font-semibold text-pipe hover:bg-mint">
               Вызвать бизнес-техника на диагностику
             </a>
+            <MessengerLinks className="mt-6" tone="dark" />
           </div>
         </div>
       </Section>

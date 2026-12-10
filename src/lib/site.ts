@@ -18,5 +18,5 @@ export const site = {
   cta: { href: "/diagnostics", label: "Вызвать бизнес-техника", full: "Вызвать бизнес-техника на диагностику" },
   /** Реквизиты ИП. Пустое поле = не подтверждено владельцем (страницы показывают «уточняется»). */
   owner: { name: "Джикирба Лана Рауфовна", inn: "772592342046" as string, ogrnip: "323774600835206" as string, email: "dzhikirbalana@gmail.com" as string,
-    phone: "+7 (925) 709-45-11", telegram: "RDlana" },
+    phone: "+7 (925) 709-45-11", telegram: "RDlana", whatsapp: "79257094511" },
 } as const;

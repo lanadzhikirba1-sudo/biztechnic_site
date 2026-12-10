@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Tag } from "./ui/Tag";
 import { ButtonLink } from "./ui/Button";
 import { ArrowIcon } from "./svg/icons";
+import { ShowMore } from "./ShowMore";
 import { FaultMoney, FaultClog, FaultBreak, FaultRoutine, FaultNoMeter, FaultPressure, FaultSlow, FaultCheckout, FaultSteps } from "./svg/faults";
 
 export type Fault = {
@@ -37,15 +38,17 @@ export const faults: Fault[] = [
 ];
 
 /** Порядок карточек на главной: сетка 3×3. */
-const cardOrder = ["L-01", "L-02", "L-03", "L-04", "L-08", "L-09", "L-06", "L-07", "L-05"];
+const cardOrder = ["L-01", "L-02", "L-03", "L-04", "L-07", "L-06", "L-05", "L-08", "L-09"];
+/** На телефоне сразу видно столько карточек, остальные — под «Показать ещё». */
+const MOBILE_VISIBLE = 5;
 const ordered = () => cardOrder.map((c) => faults.find((f) => f.code === c)!);
 
 /** Вариант А — карточки-неисправности с иллюстрацией */
 export function FaultCards() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {ordered().map(({ code, resource, title, text, href, Art, cta }) => (
-        <div key={code} className="anim-on-hover corner-ticks flex flex-col border border-line bg-paper transition-colors hover:border-pipe">
+    <ShowMore hidden={faults.length - MOBILE_VISIBLE} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {ordered().map(({ code, resource, title, text, href, Art, cta }, i) => (
+        <div key={code} className={`anim-on-hover corner-ticks flex-col ${i >= MOBILE_VISIBLE ? "max-sm:hidden max-sm:group-data-[open=true]:flex" : ""} flex border border-line bg-paper transition-colors hover:border-pipe`}>
           <div className="flex items-center justify-between border-b border-line px-4 py-2 font-mono text-xs uppercase tracking-wider">
             <span className="text-ink-2">Неисправность <span className="text-pipe font-medium">{code}</span></span>
             <Tag tone="loss">{resource}</Tag>
@@ -65,7 +68,7 @@ export function FaultCards() {
           </div>
         </div>
       ))}
-    </div>
+    </ShowMore>
   );
 }
 

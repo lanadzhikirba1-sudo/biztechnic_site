@@ -25,6 +25,10 @@ export function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
+          <a href={`https://t.me/${site.owner.telegram}`} target="_blank" rel="noopener" aria-label="Написать в Telegram"
+            className="grid h-11 w-11 place-items-center border-2 border-pipe text-pipe hover:bg-mint sm:hidden">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="currentColor"><path d="M21.4 3.6 2.9 10.7c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.6 13.4l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.2-1.7-4.4Z"/></svg>
+          </a>
           <span className="hidden sm:block"><ButtonLink href={site.cta.href} className="min-h-10 px-4 text-sm">{site.cta.label}</ButtonLink></span>
           <button type="button" className="grid h-11 w-11 place-items-center border-2 border-pipe text-pipe lg:hidden"
             aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Закрыть меню" : "Открыть меню"} onClick={() => setOpen(!open)}>

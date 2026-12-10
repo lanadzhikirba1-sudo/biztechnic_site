@@ -9,7 +9,7 @@ import { publishedCases } from "@/content/cases";
 // Только опубликованные страницы. Шаблоны (/leaks/shablon, /cases/shablon) и /design — noindex, сюда не попадают.
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "/", "/services", "/cases", "/tools", "/about", "/diagnostics", "/privacy", "/legal",
+    "/", "/services", "/cases", "/tools", "/about", "/diagnostics", "/privacy", "/legal", "/services/dlya-salonov",
     ...services.map((s) => `/services/${s.slug}`),
     ...tools.map((t) => `/tools/${t.slug}`),
     ...leakTeasers.filter((a) => a.status === "published").map((a) => `/leaks/${a.no}`),
