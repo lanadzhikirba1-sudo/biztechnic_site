@@ -11,7 +11,6 @@ import { ServiceGrid } from "@/components/ServiceGrid";
 import { publishedCases } from "@/content/cases";
 import { site } from "@/lib/site";
 import { MessengerLinks } from "@/components/Messengers";
-import { SalonPains, SalonCaseNote } from "@/components/SalonBlock";
 import { TrustList } from "@/components/TrustBlock";
 
 export const metadata: Metadata = {
@@ -49,13 +48,6 @@ export default function Home() {
           <WiringScheme />
         </div>
       </section>
-
-      {/* 1а. Отраслевой вход: клиент приходит к мастеру */}
-      <Section eyebrow="Салоны · студии · детские игровые" title="Клиент приходит к мастеру? Обычно течёт здесь" tone="alt">
-        <SalonPains />
-        <SalonCaseNote />
-        <div className="mt-6"><ButtonLink href="/services/dlya-salonov" variant="secondary">Подробнее для салонов и студий</ButtonLink></div>
-      </Section>
 
       {/* 2. Что у вас сломалось? */}
       <Section id="gde-techet" index="01" eyebrow="Неисправности" title="Проверьте, где у вас течёт">
