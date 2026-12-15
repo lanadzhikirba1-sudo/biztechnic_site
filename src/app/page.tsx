@@ -16,6 +16,7 @@ import { TrustList } from "@/components/TrustBlock";
 export const metadata: Metadata = {
   title: { absolute: `${site.name} — бизнес-анализ, автоматизация и AI` },
   description: site.description,
+  alternates: { canonical: "/" },
 };
 
 
