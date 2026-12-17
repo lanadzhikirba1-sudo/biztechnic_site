@@ -87,11 +87,10 @@ export default function Home() {
       {/* 8. Об эксперте */}
       <Section index={cases.length ? "06" : "05"} eyebrow="Об эксперте" title="Кто чинит">
         <div className="grid gap-8 md:grid-cols-[280px_1fr] md:gap-12">
-          <figure className="corner-ticks h-fit border-2 border-pipe bg-paper p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/about/lana.jpg" alt="Лана Джикирба" width={600} height={600} loading="lazy" className="aspect-square w-full object-cover" />
-            <figcaption className="px-1 pt-2"><b className="text-pipe">Лана Джикирба</b><br /><span className="text-sm text-ink-2">бизнес-аналитик и продуктовый инженер</span></figcaption>
-          </figure>
+          <div className="corner-ticks h-fit border-2 border-pipe bg-paper p-4">
+            <p><b className="text-pipe">Лана Джикирба</b><br /><span className="text-sm text-ink-2">бизнес-аналитик и продуктовый инженер</span></p>
+            <a className="mt-3 inline-block font-mono text-sm text-data-ink underline" href="https://www.linkedin.com/in/rdlana" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
           <div className="max-w-2xl text-lg">
             <p>Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG: Т-Банк · Инвестиции, PwC, SBDA Group.</p>
             <p className="mt-4 text-ink-2">Умеем разбираться в сложных системах, находить первопричины проблем, проектировать решения и переводить потребности бизнеса на язык технологий.</p>

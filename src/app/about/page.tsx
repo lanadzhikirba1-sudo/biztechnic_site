@@ -45,18 +45,12 @@ export default function AboutPage() {
   return (
     <main>
       <PageHero crumbs={[{ href: "/about", label: "О нас" }]} eyebrow="Кто чинит" title="Лана Джикирба"
-        lead="Бизнес-аналитик и продуктовый инженер. Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG. Проектируем процессы и интеграции, разрабатываем сайты, Telegram Mini Apps и ИИ-инструменты, настраиваем аналитику для оценки результатов."
-        aside={
-          <figure className="corner-ticks mx-auto w-full max-w-xs border-2 border-pipe bg-paper p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/about/lana.jpg" alt="Лана Джикирба" width={600} height={600} className="aspect-square w-full object-cover" />
-            <figcaption className="px-1 pt-2 font-mono text-xs text-ink-2">Лана Джикирба · Business Process Technician</figcaption>
-          </figure>
-        }>
+        lead="Бизнес-аналитик и продуктовый инженер. Более 7 лет в аналитике и развитии цифровых продуктов в финтехе, ритейле и FMCG. Проектируем процессы и интеграции, разрабатываем сайты, Telegram Mini Apps и ИИ-инструменты, настраиваем аналитику для оценки результатов.">
         <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
           <li><a className="text-data-ink underline" href={`mailto:${o.email}`}>{o.email}</a></li>
           <li><a className="text-data-ink underline" href={`https://t.me/${o.telegram}`} target="_blank" rel="noopener">Telegram @{o.telegram}</a></li>
           <li><a className="text-data-ink underline" href={`https://wa.me/${o.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></li>
+          <li><a className="text-data-ink underline" href="https://www.linkedin.com/in/rdlana" target="_blank" rel="noopener">LinkedIn</a></li>
           <li><a className="text-data-ink underline" href={`tel:${o.phone.replace(/[^\d+]/g, "")}`}>{o.phone}</a></li>
         </ul>
       </PageHero>
