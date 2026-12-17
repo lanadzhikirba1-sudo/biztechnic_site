@@ -30,12 +30,9 @@ export default function Home() {
           <div>
             <Eyebrow>Анализ и разработка бизнес-процессов</Eyebrow>
             <h1 className="mt-5 text-[2.6rem] font-extrabold leading-[0.98] tracking-tight text-pipe sm:text-7xl">
-              У каждого бизнеса где-то течёт.
+              Теряет заявки, информацию, время, как итог — деньги.
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-ink">
-              Время, клиенты, информация — и как итог деньги.
-            </p>
-            <p className="mt-4 max-w-xl text-lg text-ink-2">
+            <p className="mt-6 max-w-xl text-lg text-ink-2">
               Находим, где бизнес теряет ресурсы, ремонтируем процессы, соединяем системы и автоматизируем рутину.
             </p>
             {/* На телефоне главная кнопка — справа, под большим пальцем; пояснение — сразу под ней */}
