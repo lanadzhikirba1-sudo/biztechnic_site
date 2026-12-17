@@ -25,7 +25,7 @@ export function SalonCaseNote() {
   return (
     <p className="mt-8 max-w-3xl text-lg">
       <b>Пример из похожей сферы:</b> CRM для сети детских игровых комнат — смены сотрудников, приход и уход.
-      ≈ 30 000 ₽ и около недели работы.{" "}
+      Около недели работы.{" "}
       <Link href="/cases/crm-detskie-igrovye" className="inline-flex items-center gap-1 font-semibold text-pipe underline decoration-2 underline-offset-4 hover:decoration-loss">
         Смотреть кейс <ArrowIcon />
       </Link>
